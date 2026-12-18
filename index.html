@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0049AD" />
+<meta name="robots" content="noindex" />
+<title>Noya · Suivi de votre livraison</title>
+<link rel="preconnect" href="https://tiles.openfreemap.org" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" />
+<style>
+  :root { --blue: #0049AD; --blue2: #1366DB; --deep: #00296B; --ink: #0B1530; --muted: #667290; --gold: #FFB23F; --green: #0C9467; --line: #E6EAF2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: var(--ink); background: #F3F5FA; }
+  #map { position: fixed; inset: 0; }
+  .top { position: fixed; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 14px) 16px 14px;
+    background: linear-gradient(135deg, var(--blue2), var(--blue) 55%, var(--deep)); color: #fff; z-index: 5;
+    border-radius: 0 0 26px 26px; box-shadow: 0 10px 30px rgba(0,41,107,.28); }
+  .brand { display: flex; align-items: center; justify-content: space-between; font-weight: 800; letter-spacing: 1px; font-size: 20px; }
+  .live { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.16); padding: 5px 10px; border-radius: 99px; letter-spacing: 0; }
+  .live i { width: 7px; height: 7px; border-radius: 9px; background: #5CF0B0; box-shadow: 0 0 0 0 rgba(92,240,176,.7); animation: beat 1.6s infinite; }
+  @keyframes beat { 70% { box-shadow: 0 0 0 8px rgba(92,240,176,0) } 100% { box-shadow: 0 0 0 0 rgba(92,240,176,0) } }
+  .title { font-size: 24px; font-weight: 800; margin: 12px 0 2px; letter-spacing: -.4px; }
+  .sub { font-size: 14px; opacity: .85; }
+  .eta { font-size: 34px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-radius: 26px 26px 0 0;
+    padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px); box-shadow: 0 -8px 30px rgba(11,21,48,.14);
+    transform: translateY(110%); transition: transform .7s cubic-bezier(.2,1.2,.3,1); }
+  .sheet.on { transform: none; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 15px; background: #EAF1FD; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .name { font-weight: 800; font-size: 16px; }
+  .small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; }
+  .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 16px; border: 0;
+    font: inherit; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform .15s; }
+  .btn:active { transform: scale(.96); }
+  .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 8px 18px rgba(0,73,173,.25); }
+  .btn.soft { background: #EAF1FD; color: var(--blue); }
+  .steps { display: flex; gap: 6px; margin: 14px 0 4px; }
+  .steps span { flex: 1; height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; position: relative; }
+  .steps span.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--gold), #FFA92B); animation: fill .8s ease-out both; }
+  @keyframes fill { from { transform: translateX(-100%) } }
+  .toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.9); background: var(--ink); color: #fff; padding: 14px 18px;
+    border-radius: 16px; font-weight: 700; opacity: 0; transition: all .35s; z-index: 9; pointer-events: none; text-align: center; max-width: 80%; }
+  .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .center { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; z-index: 8; background: #F3F5FA; }
+  .done { width: 92px; height: 92px; border-radius: 99px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 50px; margin: 0 auto 16px; animation: flip .9s cubic-bezier(.2,1.5,.4,1); border: 5px solid #fff; box-shadow: 0 10px 30px rgba(12,148,103,.35); }
+  @keyframes flip { from { transform: perspective(400px) rotateY(180deg) scale(.4); } }
+  /* Repères */
+  .mk .b { display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(11,21,48,.28); animation: drop .8s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes drop { 0% { transform: perspective(300px) translateY(-46px) rotateX(70deg) scale(.4); opacity: 0 } 100% { transform: var(--rest, none); opacity: 1 } }
+  .dest { }
+  .dest .b { width: 40px; height: 40px; background: var(--gold); border: 4px solid #fff; border-radius: 50% 50% 50% 6px; --rest: rotate(-45deg); transform: var(--rest); }
+  .dest .b svg { transform: rotate(45deg); }
+  .dest::before { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 99px;
+    background: rgba(255,178,63,.45); animation: pulse 2s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(.7); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
+  .drv { width: 54px; height: 54px; }
+  .drv .h { position: absolute; inset: 0; border-radius: 99px; background: rgba(19,102,219,.22); animation: pulse 2.2s ease-out infinite; }
+  .drv .d { position: absolute; left: 9px; top: 9px; width: 36px; height: 36px; border-radius: 99px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,41,107,.45); }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="brand">NOYA <span class="live" id="live"><i></i>En direct</span></div>
+  <div class="title" id="title">Suivi de votre colis</div>
+  <div class="sub" id="sub">Chargement…</div>
+</div>
+<div class="sheet" id="sheet">
+  <div class="row">
+    <div class="avatar" id="veh">🛵</div>
+    <div style="flex:1">
+      <div class="name" id="dname">Votre livreur</div>
+      <div class="small" id="dline"></div>
+    </div>
+    <div style="text-align:right"><div class="eta" id="eta"></div><div class="small" id="km"></div></div>
+  </div>
+  <div class="steps" id="steps"><span></span><span></span><span></span></div>
+  <div class="small" id="hint"></div>
+  <div class="btns">
+    <a class="btn soft" id="call" href="#">📞 Appeler</a>
+    <button class="btn primary" id="share" type="button">📍 Envoyer ma position</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="center" id="msg" style="display:none"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script>
+(function () {
+  // Clé publique (publishable) : elle ne donne accès qu'aux fonctions prévues pour cette page.
+  var SUPABASE_URL = 'https://ekumrgshgozouqyvniwp.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_8_BBH4pvox710RiS_oizEw_3QpO0dOj';
+  var OSRM = 'https://router.project-osrm.org';
+  var POLL_MS = 5000;
+
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, map = null, mapReady = false, destMk = null, drvMk = null, drvPos = null, drvHead = 0, route = null, routeFrom = null, fitted = false;
+
+  function toast(text) { var t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function message(html) { var m = $('msg'); m.innerHTML = html; m.style.display = 'flex'; }
+  function rpc(name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function km(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+  function fmtMin(m) { m = Math.max(1, Math.round(m)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
+  function fmtKm(k) { return k < 1 ? Math.max(10, Math.round(k * 100) * 10) + ' m' : (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) + ' km'; }
+
+  if (!token || token.length < 20) {
+    message('<div><div style="font-size:44px">🔗</div><h2>Lien incomplet</h2><p class="small">Ouvrez le lien reçu par SMS ou WhatsApp en entier.</p></div>');
+    return;
+  }
+
+  // Carte
+  if (window.maplibregl) {
+    map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [-4.0, 5.33], zoom: 11, attributionControl: { compact: true } });
+    map.on('load', function () {
+      map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} }, lineMetrics: true });
+      map.addLayer({ id: 'casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 11 } });
+      map.addLayer({ id: 'line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-width': 6, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#1366DB', 1, '#FFB23F'] } });
+      if (map.getLayer('building-3d')) map.setPaintProperty('building-3d', 'fill-extrusion-color', '#DCE4F2');
+      mapReady = true;
+      if (route) setRoute(route.line);
+      render();
+    });
+  }
+
+  function setDest(d) {
+    if (!map || !d) return;
+    if (!destMk) {
+      var el = document.createElement('div'); el.className = 'mk dest';
+      el.innerHTML = '<div class="b"><svg width="20" height="20" viewBox="0 0 24 24" fill="#3A2200"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></div>';
+      destMk = new maplibregl.Marker({ element: el }).setLngLat([d.lng, d.lat]).addTo(map);
+    } else destMk.setLngLat([d.lng, d.lat]);
+  }
+  function setDriver(p) {
+    if (!map) return;
+    if (!p) { if (drvMk) { drvMk.remove(); drvMk = null; drvPos = null; } return; }
+    var to = [p.lng, p.lat], head = p.heading == null ? drvHead : p.heading;
+    if (!drvMk) {
+      var el = document.createElement('div'); el.className = 'drv';
+      el.innerHTML = '<div class="h"></div><div class="d"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 20 21 12 16.5 4 21z" fill="#0049AD"/></svg></div>';
+      drvMk = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(to).setRotation(head).addTo(map);
+      drvPos = to; drvHead = head; return;
+    }
+    var from = drvPos.slice(), h0 = drvHead, dh = ((head - h0 + 540) % 360) - 180, t0 = performance.now(), dur = 2500;
+    (function step(now) {
+      var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      drvPos = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; drvHead = h0 + dh * e;
+      drvMk.setLngLat(drvPos).setRotation(drvHead);
+      if (t < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function setRoute(line) {
+    if (!mapReady) return;
+    map.getSource('route').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: line || [] }, properties: {} });
+  }
+  function fit(points) {
+    if (!map || !points.length) return;
+    var b = new maplibregl.LngLatBounds(); points.forEach(function (p) { b.extend(p); });
+    var top = document.querySelector('.top').offsetHeight + 30, bottom = $('sheet').offsetHeight + 30;
+    if (points.length === 1) map.flyTo({ center: points[0], zoom: 15, pitch: 45, bearing: -10, duration: fitted ? 1200 : 2600, essential: true });
+    else map.fitBounds(b, { padding: { top: top, bottom: bottom, left: 60, right: 60 }, maxZoom: 16, pitch: 45, bearing: -10, duration: fitted ? 1200 : 2600, essential: true });
+    fitted = true;
+  }
+
+  function updateRoute() {
+    if (!data || !data.position || !data.live) { route = null; setRoute([]); return; }
+    var p = data.position, d = data.dest;
+    if (route && routeFrom && km(routeFrom, p) < 0.15) return;
+    routeFrom = { lat: p.lat, lng: p.lng };
+    fetch(OSRM + '/route/v1/driving/' + p.lng + ',' + p.lat + ';' + d.lng + ',' + d.lat + '?overview=full&geometries=geojson')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 'Ok') throw 0;
+        route = { line: [[p.lng, p.lat]].concat(j.routes[0].geometry.coordinates).concat([[d.lng, d.lat]]), km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 * 1.25 };
+        setRoute(route.line); render();
+      })
+      .catch(function () {
+        var k = km(p, d) * 1.35; route = { line: [[p.lng, p.lat], [d.lng, d.lat]], km: k, min: k / 22 * 60 };
+        setRoute(route.line); render();
+      });
+  }
+
+  function render() {
+    if (!data) return;
+    var d = data, sheet = $('sheet');
+    var first = d.driver && d.driver.name ? d.driver.name : 'Votre livreur';
+    $('dname').textContent = first;
+    $('veh').textContent = d.driver && d.driver.vehicle === 'voiture' ? '🚗' : d.driver && d.driver.vehicle === 'velo' ? '🚲' : '🛵';
+    $('call').href = d.driver && d.driver.phone ? 'tel:' + d.driver.phone.replace(/\s/g, '') : '#';
+    $('call').style.display = d.driver && d.driver.phone && d.can_share ? 'flex' : 'none';
+    $('share').style.display = d.can_share ? 'flex' : 'none';
+    $('share').textContent = d.dest && d.dest.exact ? '📍 Corriger ma position' : '📍 Envoyer ma position';
+    $('live').style.display = d.live && d.position ? 'flex' : 'none';
+    var steps = $('steps').children, level = d.status === 'delivered' ? 3 : d.live ? 2 : d.driver ? 1 : 0;
+    for (var i = 0; i < steps.length; i++) steps[i].className = i < level ? 'on' : '';
+
+    if (d.status === 'delivered') {
+      message('<div><div class="done">✓</div><h2 style="margin:0 0 6px">Colis livré</h2><p class="small">Merci ' + (d.customer || '') + ' ! Votre colis de ' + (d.shop || 'la boutique') + ' a été remis.</p><p class="small" style="margin-top:24px">Livré avec <b style="color:#0049AD">Noya</b></p></div>');
+      return;
+    }
+    if (d.status === 'failed') {
+      message('<div><div style="font-size:48px">📦</div><h2>Livraison non effectuée</h2><p class="small">Le colis retourne chez ' + (d.shop || 'la boutique') + '. Contactez-la pour une nouvelle livraison.</p></div>');
+      return;
+    }
+    $('title').textContent = d.live ? first + ' arrive' : d.driver ? 'Colis bientôt en route' : 'Commande enregistrée';
+    var eta = '', kmTxt = '', hint = '';
+    if (d.live && d.position && route) {
+      var extra = (d.stops_before || 0) * 6; // remise chez chaque client avant vous
+      eta = fmtMin(route.min + extra); kmTxt = fmtKm(route.km);
+      $('sub').textContent = d.stops_before > 0 ? d.stops_before + ' livraison' + (d.stops_before > 1 ? 's' : '') + ' avant vous' : 'Vous êtes le prochain arrêt';
+      $('dline').textContent = 'En route avec votre colis de ' + d.shop;
+      hint = 'Préparez votre code de remise reçu par SMS' + (d.dest.exact ? '.' : ' et envoyez votre position pour que le livreur arrive directement chez vous.');
+    } else if (d.live) {
+      $('sub').textContent = 'Le livreur a récupéré votre colis.';
+      $('dline').textContent = 'Position bientôt disponible';
+    } else if (d.driver) {
+      $('sub').textContent = first + ' récupère votre colis chez ' + d.shop + '.';
+      $('dline').textContent = 'Le suivi en direct commence au départ de la tournée.';
+      hint = d.dest.exact ? '' : 'Envoyez dès maintenant votre position exacte : le livreur viendra directement chez vous.';
+    } else {
+      $('sub').textContent = 'Votre colis de ' + d.shop + ' attend un livreur.';
+      $('dline').textContent = d.zone + (d.landmark ? ' – ' + d.landmark : '');
+    }
+    $('eta').textContent = eta; $('km').textContent = kmTxt; $('hint').textContent = hint;
+    sheet.classList.add('on');
+
+    setDest(d.dest);
+    setDriver(d.live ? d.position : null);
+    if (mapReady) {
+      var pts = [[d.dest.lng, d.dest.lat]];
+      if (d.live && d.position) pts.push([d.position.lng, d.position.lat]);
+      if (!fitted || pts.length !== (render.lastN || 0)) fit(pts);
+      render.lastN = pts.length;
+    }
+  }
+
+  function poll() {
+    rpc('track_order', { p_token: token })
+      .then(function (d) {
+        if (!d) { message('<div><div style="font-size:44px">🔍</div><h2>Suivi introuvable</h2><p class="small">Ce lien n’existe pas ou a expiré.</p></div>'); return; }
+        data = d; updateRoute(); render();
+        if (d.status !== 'delivered' && d.status !== 'failed') setTimeout(poll, document.hidden ? POLL_MS * 3 : POLL_MS);
+      })
+      .catch(function () { setTimeout(poll, POLL_MS * 2); });
+  }
+  poll();
+
+  $('share').addEventListener('click', function () {
+    if (!navigator.geolocation) { toast('Votre téléphone ne donne pas sa position.'); return; }
+    toast('Recherche de votre position…');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      rpc('share_my_location', { p_token: token, p_lat: p.coords.latitude, p_lng: p.coords.longitude })
+        .then(function (ok) {
+          if (ok) { toast('Position envoyée au livreur ✓'); if (data) { data.dest = { lat: p.coords.latitude, lng: p.coords.longitude, exact: true }; routeFrom = null; updateRoute(); render(); } }
+          else toast('Position refusée : elle doit être à Abidjan.');
+        })
+        .catch(function () { toast('Envoi impossible, réessayez.'); });
+    }, function () { toast('Autorisez la localisation pour envoyer votre position.'); }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+})();
+</script>
+</body>
+</html>
