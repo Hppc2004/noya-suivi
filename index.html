@@ -59,6 +59,12 @@
   @keyframes pulse { 0% { transform: scale(.7); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
   .drv { width: 54px; height: 54px; }
   .drv .h { position: absolute; inset: 0; border-radius: 99px; background: rgba(19,102,219,.22); animation: pulse 2.2s ease-out infinite; }
+  .vehrow { display: none; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .vehrow i { width: 12px; height: 12px; border-radius: 99px; border: 1px solid rgba(11,21,48,.2); display: inline-block; vertical-align: -1px; margin-right: 5px; }
+  .plate { font-weight: 800; font-size: 12.5px; letter-spacing: 1px; padding: 2px 7px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; }
+  .drvtag { display: flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .6px;
+    padding: 5px 8px 5px 6px; border-radius: 9px; border: 1.5px solid var(--ink); white-space: nowrap; box-shadow: 0 4px 12px rgba(11,21,48,.28); pointer-events: none; }
+  .drvtag i { width: 12px; height: 12px; border-radius: 99px; border: 1px solid rgba(11,21,48,.25); }
   .drv .d { position: absolute; left: 9px; top: 9px; width: 36px; height: 36px; border-radius: 99px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,41,107,.45); }
 </style>
 </head>
@@ -74,6 +80,7 @@
     <div class="avatar" id="veh">🛵</div>
     <div style="flex:1">
       <div class="name" id="dname">Votre livreur</div>
+      <div class="vehrow" id="vehrow"><span class="small" id="vehtxt"></span><span class="plate" id="plate"></span></div>
       <div class="small" id="dline"></div>
     </div>
     <div style="text-align:right"><div class="eta" id="eta"></div><div class="small" id="km"></div></div>
@@ -99,6 +106,11 @@
 
   var token = new URLSearchParams(location.search).get('t') || '';
   var $ = function (id) { return document.getElementById(id); };
+  // Couleurs du véhicule (mêmes que l'application).
+  var COLORS = { noir: ['#1B1D24', 'noir', 'noire'], blanc: ['#F4F5F7', 'blanc', 'blanche'], gris: ['#8A909C', 'gris', 'grise'],
+    rouge: ['#D62F2F', 'rouge', 'rouge'], bleu: ['#1D5FD1', 'bleu', 'bleue'], vert: ['#1E9E57', 'vert', 'verte'],
+    jaune: ['#F2C200', 'jaune', 'jaune'], orange: ['#F07A1A', 'orange', 'orange'], marron: ['#7A4A2A', 'marron', 'marron'] };
+  var tagMk = null, tagHtml = '';
   var data = null, map = null, mapReady = false, destMk = null, drvMk = null, drvPos = null, drvHead = 0, route = null, routeFrom = null, fitted = false;
 
   function toast(text) { var t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2600); }
@@ -144,13 +156,27 @@
       destMk = new maplibregl.Marker({ element: el }).setLngLat([d.lng, d.lat]).addTo(map);
     } else destMk.setLngLat([d.lng, d.lat]);
   }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function setTag(p) {
+    var dr = data && data.driver, c = dr && COLORS[dr.color];
+    var html = p && dr && (dr.plate || c) ? (c ? '<i style="background:' + c[0] + '"></i>' : '') + esc(dr.plate || dr.name || 'Livreur') : '';
+    if (!html) { if (tagMk) { tagMk.remove(); tagMk = null; tagHtml = ''; } return; }
+    if (!tagMk) {
+      var el = document.createElement('div'); el.className = 'drvtag';
+      tagMk = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -30] }).setLngLat([p.lng, p.lat]).addTo(map);
+    }
+    if (html !== tagHtml) { tagMk.getElement().innerHTML = html; tagHtml = html; }
+  }
   function setDriver(p) {
     if (!map) return;
+    setTag(p);
     if (!p) { if (drvMk) { drvMk.remove(); drvMk = null; drvPos = null; } return; }
+    var col = data && data.driver && COLORS[data.driver.color];
     var to = [p.lng, p.lat], head = p.heading == null ? drvHead : p.heading;
     if (!drvMk) {
       var el = document.createElement('div'); el.className = 'drv';
       el.innerHTML = '<div class="h"></div><div class="d"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 20 21 12 16.5 4 21z" fill="#0049AD"/></svg></div>';
+      if (col) el.querySelector('.d').style.boxShadow = '0 0 0 4px ' + col[0] + ', 0 6px 16px rgba(0,41,107,.45)';
       drvMk = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(to).setRotation(head).addTo(map);
       drvPos = to; drvHead = head; return;
     }
@@ -159,6 +185,7 @@
       var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       drvPos = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; drvHead = h0 + dh * e;
       drvMk.setLngLat(drvPos).setRotation(drvHead);
+      if (tagMk) tagMk.setLngLat(drvPos);
       if (t < 1) requestAnimationFrame(step);
     })(t0);
   }
@@ -196,8 +223,15 @@
   function render() {
     if (!data) return;
     var d = data, sheet = $('sheet');
-    var first = d.driver && d.driver.name ? d.driver.name : 'Votre livreur';
-    $('dname').textContent = first;
+    var full = d.driver && d.driver.name ? d.driver.name : 'Votre livreur';
+    var first = full.split(' ')[0] || full;
+    $('dname').textContent = full;
+    var col = d.driver && COLORS[d.driver.color], fem = !(d.driver && d.driver.vehicle === 'velo');
+    var noun = d.driver && d.driver.vehicle === 'voiture' ? 'Voiture' : d.driver && d.driver.vehicle === 'velo' ? 'Vélo' : 'Moto';
+    $('vehtxt').innerHTML = col ? '<i style="background:' + col[0] + '"></i>' + noun + ' ' + (fem ? col[2] : col[1]) : '';
+    $('plate').textContent = d.driver && d.driver.plate ? d.driver.plate : '';
+    $('plate').style.display = d.driver && d.driver.plate ? 'inline-block' : 'none';
+    $('vehrow').style.display = col || (d.driver && d.driver.plate) ? 'flex' : 'none';
     $('veh').textContent = d.driver && d.driver.vehicle === 'voiture' ? '🚗' : d.driver && d.driver.vehicle === 'velo' ? '🚲' : '🛵';
     $('call').href = d.driver && d.driver.phone ? 'tel:' + d.driver.phone.replace(/\s/g, '') : '#';
     $('call').style.display = d.driver && d.driver.phone && d.can_share ? 'flex' : 'none';
