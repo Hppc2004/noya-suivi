@@ -54,7 +54,7 @@ a { color: inherit; }
 .rail.off { opacity: 0; }
 
 /* Film */
-#top { height: 700svh; position: relative; }
+#top { height: 560svh; position: relative; }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #fff4e2; }
 #film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .say { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
@@ -112,7 +112,56 @@ details p { margin-top: .8em; max-width: 40em; color: #33405f; font-size: clamp(
 footer { padding: 30px var(--pad) 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 15px; }
 footer img { height: 22px; }
 
+/* Animations des sections */
+.rv { opacity: 0; transform: translate(var(--rx, 0px), 46px); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .75s cubic-bezier(.2,1.25,.3,1), translate .3s ease-out; transition-delay: var(--d, 0s); }
+.rv.in { opacity: 1; transform: none; }
+.sl .ln { display: block; overflow: hidden; padding: .06em .08em .14em 0; margin-bottom: -.14em; }
+.row .tx .rv { --rx: 70px; } .row.flip .tx .rv { --rx: -70px; }
+.sl .ln > span { display: block; transform: translateY(112%) rotate(4deg); transform-origin: left bottom; transition: transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * .12s); }
+.sl.in .ln > span { transform: none; }
+.row .ph { position: relative; }
+.row .ph img { will-change: transform; transform: translateY(var(--py, 0px)) rotate(var(--pr, 0deg)) scale(var(--ps, .86)); transition: scale .1s; }
+.chip { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 99px; background: #fff;
+  color: var(--ink); font-size: clamp(14px, 1.2vw, 18px); white-space: nowrap; box-shadow: 0 14px 34px rgba(0,41,107,.2);
+  opacity: 0; transform: translateY(20px) scale(.6); transition: opacity .6s, transform .7s cubic-bezier(.3,1.6,.5,1); transition-delay: var(--d, .3s); }
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--g, #0c9467); font-style: normal; }
+.chip.gold { background: var(--gold); font-weight: 800; font-size: clamp(20px, 2vw, 32px); padding: 14px 22px; }
+.chip.blue { background: var(--accent); color: #fff; }
+.in .chip { opacity: 1; transform: none; }
+.in .chip > span, .in .chip.float { animation: bob 4s ease-in-out infinite; animation-delay: var(--f, 0s); }
+@keyframes bob { 50% { translate: 0 -10px; } }
+.chip i.live { animation: ping 1.6s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(12,148,103,.6); } 100% { box-shadow: 0 0 0 12px rgba(12,148,103,0); } }
+.price s { position: relative; text-decoration: none; }
+.price s::after { content: ''; position: absolute; left: -4%; right: -4%; top: 52%; height: 3px; background: #d6333b; transform: scaleX(0); transform-origin: left;
+  transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
+.in .price s::after { transform: scaleX(1); }
+#telecharger .ph::before { content: ''; position: absolute; z-index: 2; left: 12%; right: 12%; height: 4px; border-radius: 4px; top: 14%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow: 0 0 22px var(--gold); animation: scan 2.6s ease-in-out infinite; opacity: 0; }
+#telecharger.in .ph::before { opacity: 1; }
+@keyframes scan { 0%, 100% { top: 14%; } 50% { top: 84%; } }
+.btn { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .35s, translate .25s ease-out; }
+.btn::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transition: left .7s; }
+.btn:hover::after { left: 130%; }
+.btn.pulse { animation: pulse 2.2s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0,73,173,.5); } 70%, 100% { box-shadow: 0 0 0 18px rgba(0,73,173,0); } }
+.marqs { overflow: hidden; padding: clamp(20px,4vw,60px) 0 30px; }
+.marq { position: relative; z-index: 1; overflow: hidden; background: var(--accent); color: #fff; transform: rotate(-2.2deg); margin: 0 -40px; padding: 18px 0; }
+.marq.two { background: var(--gold); color: var(--ink); transform: rotate(1.6deg); margin-top: -10px; }
+.track { display: flex; width: max-content; white-space: nowrap; font-weight: 800; letter-spacing: -.04em; font-size: clamp(34px, 5vw, 84px); line-height: 1; will-change: transform; }
+.track span { padding: 0 .35em; display: inline-flex; align-items: center; gap: .7em; }
+.track span::after { content: ''; width: .28em; height: .28em; border-radius: .06em; background: currentColor; opacity: .5; transform: rotate(45deg); }
+details p { animation: none; }
+details[open] p { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(-8px); } }
+summary::after { transition: transform .35s; }
+details[open] summary::after { transform: rotate(180deg); }
+.prog { position: fixed; z-index: 11; left: 0; top: 0; height: 3px; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
 @media (max-width: 760px), (orientation: portrait) {
+  .chip { font-size: 13px; padding: 9px 14px; }
+  .chip.gold { font-size: 20px; }
+  #telecharger .btn { font-size: 17px; padding: 0 22px; white-space: nowrap; }
   .logo img { height: 25px; }
   .links a { font-size: 16px; }
   .links a.hide-s { display: none; }
@@ -130,10 +179,12 @@ footer img { height: 22px; }
   .row .tx { padding-right: 26px; }
   .row .ph img { max-height: 70vh; }
 }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .rv, .chip, .sl .ln > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .row .ph img { --ps: 1 !important; } .btn.pulse, .in .chip > span, .in .chip.float, #telecharger .ph::before, .chip i.live { animation: none !important; } }
 </style>
 </head>
 <body>
+<div class="prog" id="prog" aria-hidden="true"></div>
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="Noya, accueil"><img src="assets/wordmark.png" alt="Noya" width="110" height="30"></a>
   <nav class="links"><a href="#boutique" class="hide-s">Boutiques</a><a href="#livreur" class="hide-s">Livreurs</a><a href="#telecharger">Télécharger</a></nav>
@@ -170,12 +221,12 @@ footer img { height: 22px; }
 
   <section id="noya">
     <svg id="yarn" aria-hidden="true"><path id="thread"/></svg>
-    <h2>Deux métiers.<br>Une seule appli.</h2>
+    <h2 class="sl"><span class="ln"><span>Deux métiers.</span></span><span class="ln" style="--i:1"><span>Une seule appli.</span></span></h2>
 
     <article class="row" id="boutique">
-      <div class="ph"><img src="assets/01-accueil.webp" alt="Écran d’accueil de la boutique dans l’application Noya : prochaine tournée et clients à livrer" width="640" height="1385" loading="lazy"></div>
+      <div class="ph"><span class="chip" style="left:-2%;top:16%;--d:.4s"><i class="live"></i><span>Tournée publiée</span></span><span class="chip blue" style="right:0;bottom:18%;--d:.7s;--f:1s"><span>5 clients · 1 livreur</span></span><img src="assets/01-accueil.webp" alt="Écran d’accueil de la boutique dans l’application Noya : prochaine tournée et clients à livrer" width="640" height="1385" loading="lazy"></div>
       <div class="tx">
-        <h3>Boutiques.</h3>
+        <h3 class="sl"><span class="ln"><span>Boutiques.</span></span></h3>
         <p>Ajoutez vos clients, publiez la tournée : un livreur vérifié vient tout récupérer. Chaque client reçoit un code secret et suit son colis en direct.</p>
         <p>Partagez aussi votre lien de commande sur TikTok ou WhatsApp : vos clients commandent eux-mêmes.</p>
         <a class="more" href="#telecharger">Créer mon compte boutique</a>
@@ -184,20 +235,20 @@ footer img { height: 22px; }
 
     <article class="row flip" id="livreur">
       <div class="tx">
-        <h3>Livreurs.</h3>
+        <h3 class="sl"><span class="ln"><span>Livreurs.</span></span></h3>
         <p>Choisissez les tournées près de vous et gardez 90 % du prix : Noya ne prend que 10 % de commission.</p>
         <p>Rechargez votre portefeuille par Mobile Money et suivez vos gains, tournée après tournée.</p>
         <a class="more" href="#telecharger">Devenir livreur Noya</a>
       </div>
-      <div class="ph"><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
+      <div class="ph"><span class="chip gold" style="right:2%;top:20%;--d:.4s"><span>+ 4 050 F</span></span><span class="chip" style="left:0;bottom:22%;--d:.7s;--f:1.4s"><i style="--g:#ffb23f"></i><span>90 % pour vous</span></span><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
     </article>
 
     <article class="row" id="prix">
-      <div class="ph"><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
+      <div class="ph"><span class="chip gold" style="right:4%;top:12%;--d:.9s"><span>−33 %</span></span><span class="chip" style="left:0;bottom:16%;--d:.6s;--f:.8s"><i class="live"></i><span>Livreur en route</span></span><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
       <div class="tx">
-        <h3>Moins cher, pour chacun.</h3>
+        <h3 class="sl"><span class="ln"><span>Moins cher, pour chacun.</span></span></h3>
         <p>Exemple : 5 clients depuis Cocody (2 à Cocody, puis Plateau, Marcory et Yopougon).</p>
-        <div class="price"><s>6 700 F</s><b>4 500 F</b></div>
+        <div class="price"><s>6 700 F</s><b id="count">4 500 F</b></div>
         <p>Livrés un par un, 6 700 F. En une tournée Noya, 4 500 F, soit 33 % de moins. Le livreur reçoit 4 050 F.</p>
         <p class="note">Calculé avec le tarif de l’application, livraison le lendemain. Le prix exact s’affiche avant de publier.</p>
       </div>
@@ -205,22 +256,26 @@ footer img { height: 22px; }
 
     <article class="row flip" id="telecharger">
       <div class="tx">
-        <h3>Téléchargez Noya.</h3>
+        <h3 class="sl"><span class="ln"><span>Téléchargez Noya.</span></span></h3>
         <p>Scannez le code avec votre téléphone, ou touchez le bouton. Gratuit, pour Android.</p>
         <div class="btns">
-          <a class="btn" href="telecharger/Noya.apk" download="Noya.apk">
+          <a class="btn pulse" href="telecharger/Noya.apk" download="Noya.apk">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.4.4 0 0 0-.69-.4l-1.86 3.22a11.4 11.4 0 0 0-9.78 0L5.25 5.9a.4.4 0 0 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
             Télécharger pour Android</a>
           <a class="more" href="telecharger/">Aide à l’installation</a>
         </div>
         <p class="note">Version 1.9.1 · 49 Mo · iPhone : bientôt sur l’App Store.</p>
       </div>
-      <div class="ph"><img src="assets/qr.png" alt="Code QR pour télécharger l’application Noya" width="940" height="940" loading="lazy"></div>
+      <div class="ph"><span class="chip blue" style="left:50%;bottom:-4%;margin-left:-80px;--d:.5s"><span>Scannez-moi ↑</span></span><img src="assets/qr.png" alt="Code QR pour télécharger l’application Noya" width="940" height="940" loading="lazy"></div>
     </article>
   </section>
 
+  <div class="marqs">
+  <div class="marq" aria-label="Les 11 communes d’Abidjan"><div class="track" data-v="-1"><span>Abobo</span><span>Adjamé</span><span>Attécoubé</span><span>Bingerville</span><span>Cocody</span><span>Koumassi</span><span>Marcory</span><span>Plateau</span><span>Port-Bouët</span><span>Treichville</span><span>Yopougon</span><span>Abobo</span><span>Adjamé</span><span>Attécoubé</span><span>Bingerville</span><span>Cocody</span><span>Koumassi</span><span>Marcory</span><span>Plateau</span><span>Port-Bouët</span><span>Treichville</span><span>Yopougon</span></div></div>
+  <div class="marq two" aria-hidden="true"><div class="track" data-v="1"><span>Une tournée</span><span>Un code secret</span><span>Suivi en direct</span><span>Livreurs vérifiés</span><span>10 % de commission</span><span>Une tournée</span><span>Un code secret</span><span>Suivi en direct</span><span>Livreurs vérifiés</span><span>10 % de commission</span><span>Une tournée</span><span>Un code secret</span><span>Suivi en direct</span><span>Livreurs vérifiés</span><span>10 % de commission</span></div></div>
+  </div>
   <section id="faq">
-    <h2>Questions.</h2>
+    <h2 class="sl"><span class="ln"><span>Questions.</span></span></h2>
     <details><summary>Combien coûte une livraison ?</summary><p>Le prix dépend des quartiers et du nombre de clients. L’application l’affiche avant que vous publiiez la tournée : plus vos clients sont regroupés, moins chacun paie. Vous choisissez qui paie la livraison : vos clients, ou votre boutique.</p></details>
     <details><summary>Qui sont les livreurs ?</summary><p>Des livreurs à moto inscrits sur Noya, avec leur plaque, la couleur du véhicule et leur pièce d’identité. Le nom et la moto du livreur s’affichent pour la boutique et pour chaque client.</p></details>
     <details><summary>Comment le client reçoit-il son colis ?</summary><p>Il reçoit un lien pour suivre le livreur en direct. À la remise, il donne son code secret : sans ce code, le colis n’est pas remis. Le livreur encaisse l’article si besoin, et la boutique confirme dans l’application quand l’argent lui est reversé.</p></details>
@@ -239,6 +294,10 @@ footer img { height: 22px; }
   const eoc = (k) => 1 - Math.pow(1 - k, 3);
   const lerp = (a, b, k) => a + (b - a) * k;
   const sm = (k) => k * k * (3 - 2 * k);
+  const eob = (k) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  let CL = 0, T0 = performance.now() / 1000, MX = 0, MY = 0, mxs = 0, mys = 0;
+  const SPEED = 1.3;
+  const introK = () => reduce ? 1 : clamp((performance.now() / 1000 - T0 - .15) / 1.4);
 
   // Courbe monotone (Hermite, tangentes en moyenne harmonique).
   function curve(pts) {
@@ -286,8 +345,11 @@ footer img { height: 22px; }
     return 650 + 16 * Math.sin(x / 80);
   }
 
-  function person(x, y, s, body, skin = '#7a4a2e', head = null) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  function person(x, y, s, body, skin = '#7a4a2e', head = null, wave = 0) {
+    ctx.save(); ctx.translate(x, y - Math.abs(Math.sin(CL * 2.6 + x)) * 4); ctx.scale(s, s);
+    ctx.strokeStyle = skin; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    const ang = wave ? -2.3 + Math.sin(CL * 7 + x) * .45 : 1.75 + Math.sin(CL * 2 + x) * .08;
+    ctx.beginPath(); ctx.moveTo(14, -66); ctx.lineTo(14 + Math.cos(ang) * 44, -66 + Math.sin(ang) * 44); ctx.stroke();
     ctx.fillStyle = body; rr(-22, -78, 44, 70, 18); ctx.fill();
     ctx.fillStyle = C.ink; rr(-16, -14, 12, 16, 5); ctx.fill(); rr(4, -14, 12, 16, 5); ctx.fill();
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -98, 20, 0, 7); ctx.fill();
@@ -300,7 +362,7 @@ footer img { height: 22px; }
     ctx.fillStyle = C.green;
     for (let i = 0; i < 6; i++) {
       const a = -Math.PI / 2 + (i - 2.5) * .55;
-      ctx.save(); ctx.translate(x + 8, y - h); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(48, 0, 52, 13, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(x + 8, y - h); ctx.rotate(a + Math.sin(CL * 1.7 + x * .01 + i * .6) * .08); ctx.beginPath(); ctx.ellipse(48, 0, 52, 13, 0, 0, 7); ctx.fill(); ctx.restore();
     }
   }
   function parcel(x, y, s, rot = 0) {
@@ -311,8 +373,8 @@ footer img { height: 22px; }
     ctx.fillStyle = C.blue; ctx.fillRect(-s * .09, -s / 2, s * .18, s);
     ctx.restore();
   }
-  function moto(x, y, wheel, s = 1) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  function moto(x, y, wheel, s = 1, lean = 0) {
+    ctx.save(); ctx.translate(x + 56, y); ctx.rotate(lean); ctx.translate(-56, 0); ctx.scale(s, s);
     const W1 = (cx) => {
       ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, -27, 27, 0, 7); ctx.fill();
       ctx.fillStyle = '#c9d4e6'; ctx.beginPath(); ctx.arc(cx, -27, 12, 0, 7); ctx.fill();
@@ -368,10 +430,19 @@ footer img { height: 22px; }
     const g = ctx.createLinearGradient(0, 0, WW, 0);
     g.addColorStop(0, '#fff4e2'); g.addColorStop(.29, '#fff4e2'); g.addColorStop(.38, '#ddebff'); g.addColorStop(.63, '#ddebff'); g.addColorStop(.72, '#ffefd2'); g.addColorStop(1, '#ffefd2');
     ctx.fillStyle = g; ctx.fillRect(0, 0, WW, WH);
-    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(520, 190, 66, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(520, 190); ctx.rotate(CL * .25); ctx.fillStyle = 'rgba(255,190,80,.35)';
+    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(-9, 80); ctx.lineTo(9, 80); ctx.lineTo(0, 120 + 10 * Math.sin(CL * 2 + i)); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(520, 190, 66 + Math.sin(CL * 1.5) * 3, 0, 7); ctx.fill();
+    // oiseaux
+    ctx.strokeStyle = C.deep; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const bx = ((CL * (45 + i * 6) + i * 520) % (WW + 300)) - 150, by = 250 + (i % 3) * 55 + Math.sin(CL * 1.3 + i) * 18, f = Math.sin(CL * 9 + i * 2) * 11;
+      ctx.beginPath(); ctx.moveTo(bx - 18, by - f); ctx.quadraticCurveTo(bx - 8, by - 6, bx, by); ctx.quadraticCurveTo(bx + 8, by - 6, bx + 18, by - f); ctx.stroke();
+    }
     ctx.fillStyle = '#ffffff';
     [[300, 150], [980, 120], [1240, 210], [1720, 140], [2020, 220]].forEach(([x, y], i) => {
-      const dx = (t * 6 + i * 40) % 60; ctx.beginPath(); ctx.ellipse(x + dx, y, 70, 24, 0, 0, 7); ctx.ellipse(x + dx + 40, y - 16, 44, 22, 0, 0, 7); ctx.fill();
+      const dx = ((CL * 9 + t * 25 + i * 70) % 220) - 110; ctx.beginPath(); ctx.ellipse(x + dx, y, 70, 24, 0, 0, 7); ctx.ellipse(x + dx + 40, y - 16, 44, 22, 0, 0, 7); ctx.fill();
     });
     // collines lointaines
     ctx.fillStyle = '#f6e6c8';
@@ -388,7 +459,7 @@ footer img { height: 22px; }
     ctx.fillStyle = C.gold; rr(190, 410, 70, 26, 13); ctx.fill();
     ctx.fillStyle = 'rgba(11,21,48,.7)'; rr(165, 530, 56, 110, 6); ctx.fill();
     ctx.fillStyle = '#ddebff'; rr(236, 530, 64, 56, 6); ctx.fill();
-    person(300, 640, 1, C.blue, '#7a4a2e', C.ink);
+    person(300, 640, 1, C.blue, '#7a4a2e', C.ink, t < 2);
     // sol du quartier
     ctx.fillStyle = C.sand; ctx.beginPath(); ctx.moveTo(0, WH);
     for (let x = 0; x <= 720; x += 10) ctx.lineTo(x, groundY(x)); ctx.lineTo(760, 700); ctx.lineTo(760, WH); ctx.fill();
@@ -402,6 +473,11 @@ footer img { height: 22px; }
       ctx.beginPath();
       for (let x = 700; x <= 1500; x += 8) ctx.lineTo(x, y + 9 * Math.sin(x / 34 + ph));
       ctx.stroke();
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = Math.max(0, Math.sin(CL * 2.4 + i * 1.9)); if (!a) continue;
+      const sx = 740 + ((i * 97) % 740), sy = 650 + ((i * 53) % 320), r = 9 * a;
+      ctx.fillStyle = `rgba(255,255,255,${a * .8})`; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * .35, sy); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * .35, sy); ctx.fill();
     }
     ctx.fillStyle = C.sand; ctx.beginPath(); ctx.moveTo(690, 640); ctx.quadraticCurveTo(740, 660, 770, WH); ctx.lineTo(600, WH); ctx.fill();
     // pont
@@ -421,8 +497,8 @@ footer img { height: 22px; }
     for (let x = 1480; x <= WW; x += 10) ctx.lineTo(x, groundY(x)); ctx.lineTo(WW, WH); ctx.fill();
     ctx.fillStyle = C.gold2; ctx.beginPath(); ctx.moveTo(1480, WH);
     for (let x = 1480; x <= WW; x += 10) ctx.lineTo(x, 770 + 22 * Math.sin(x / 70)); ctx.lineTo(WW, WH); ctx.fill();
-    person(1985, groundY(1985), .95, C.green, '#5b3520', C.ink);
-    person(2075, groundY(2075), .9, C.terra, '#8a5636');
+    person(1985, groundY(1985), .95, C.green, '#5b3520', C.ink, t > 6.9);
+    person(2075, groundY(2075), .9, C.terra, '#8a5636', null, t > 7.2);
 
     // le fil : le trajet derrière le colis
     const tEnd = Math.min(t, 6.95);
@@ -437,10 +513,45 @@ footer img { height: 22px; }
     const gy = groundY(STACK_X);
     for (let i = 0; i < 4; i++) parcel(STACK_X + [0, -6, 5, -3][i], gy - PS * (i + .5), PS, [0, .05, -.04, .03][i]);
     // moto
-    const mx = motoX(t);
-    moto(mx, motoY(mx), mx / 27 - t * .4, 1);
+    const mx = motoX(t), my = motoY(mx) + Math.sin(CL * 15) * 1.6;
+    const going = seg(t, 5.2, 5.5) * (1 - seg(t, 6.7, 6.95));
+    for (let j = 0; j < 6; j++) {
+      const k = (CL * (1 + going * 1.5) + j / 6) % 1;
+      ctx.fillStyle = `rgba(200,210,228,${.55 * (1 - k)})`;
+      ctx.beginPath(); ctx.arc(mx - 82 - k * (70 + going * 120), my - 30 - k * 26 + Math.sin(k * 9 + j) * 5, 7 + k * 20, 0, 7); ctx.fill();
+    }
+    if (going > 0) {
+      ctx.strokeStyle = `rgba(11,21,48,${.35 * going})`; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      for (let j = 0; j < 4; j++) { const off = ((CL * 600 + j * 90) % 260); ctx.beginPath(); ctx.moveTo(mx - 110 - off, my - 60 - j * 26); ctx.lineTo(mx - 170 - off, my - 60 - j * 26); ctx.stroke(); }
+    }
+    moto(mx, my, mx / 27 - t * .4 - CL * (going * 8), 1, -.16 * Math.sin(Math.PI * seg(t, 5.2, 5.75)) + .07 * Math.sin(Math.PI * seg(t, 6.6, 6.95)));
     const p = parcelAt(t);
+    // ombre du colis qui rebondit
+    if (t > .9 && t < 4.75) { ctx.fillStyle = 'rgba(11,21,48,.12)'; ctx.beginPath(); ctx.ellipse(p.x, groundY(Math.min(p.x, 690)) + (p.x > 690 ? -90 : 0), 30, 7, 0, 0, 7); ctx.fill(); }
     parcel(p.x, p.y, PS, p.r);
+    // confettis quand le colis rejoint la pile
+    const u = seg(t, 6.9, 7.8);
+    if (u > 0 && u < 1) {
+      const cx0 = STACK_X, cy0 = groundY(STACK_X) - PS * 4.5, cols = [C.gold, C.blue, C.green, C.terra, '#ffffff'];
+      for (let i = 0; i < 26; i++) {
+        const a = i * 2.4, r = eoc(u) * (120 + (i % 5) * 26);
+        ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = cols[i % 5];
+        ctx.translate(cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r * .8 + u * u * 120); ctx.rotate(a + u * 8);
+        ctx.fillRect(-7, -4, 14, 8); ctx.restore();
+      }
+    }
+    // repères des clients, qui apparaissent et battent
+    [[1985, 1], [2075, 2], [STACK_X + 70, 0], [250, 3]].forEach(([x, i]) => {
+      const k = i === 3 ? seg(t, 9.6, 10.3) : seg(t, 7 + i * .18, 7.35 + i * .18);
+      if (!k) return;
+      const sc = k < 1 ? eob(k) : 1, y = (i === 0 ? groundY(STACK_X) - PS * 4 - 120 : i === 3 ? 360 : groundY(x) - 190) + Math.sin(CL * 3 + i) * 6;
+      const ring = (CL * .8 + i * .3) % 1;
+      ctx.strokeStyle = `rgba(0,73,173,${.5 * (1 - ring)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y + 62, 18 + ring * 40, 6 + ring * 12, 0, 0, 7); ctx.stroke();
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      ctx.fillStyle = i === 3 ? C.gold : C.blue; ctx.beginPath(); ctx.arc(0, 0, 30, Math.PI * .8, Math.PI * .2); ctx.lineTo(0, 56); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+      ctx.restore();
+    });
   }
 
   function drawPhoneUI(a) {
@@ -449,10 +560,13 @@ footer img { height: 22px; }
     ctx.fillStyle = 'rgba(255,255,255,.96)'; rr(60, 52, 820, 116, 58); ctx.fill();
     ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(118, 110, 34, 0, 7); ctx.fill();
     ctx.fillStyle = '#c9d4e6'; rr(176, 84, 380, 22, 11); ctx.fill(); rr(176, 118, 240, 18, 9); ctx.fill();
+    const pl = .5 + .5 * Math.sin(CL * 4); ctx.fillStyle = `rgba(12,148,103,${.25 * pl})`; rr(650 - pl * 8, 80 - pl * 8, 200 + pl * 16, 60 + pl * 16, 40); ctx.fill();
     ctx.fillStyle = C.green; rr(660, 88, 180, 44, 22); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(690, 110, 8, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.97)'; rr(60, 790, 980, 160, 44); ctx.fill();
     ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(140, 870, 46, 0, 7); ctx.fill();
-    ctx.fillStyle = '#c9d4e6'; rr(210, 836, 420, 24, 12); ctx.fill(); rr(210, 876, 300, 20, 10); ctx.fill();
+    ctx.fillStyle = '#c9d4e6'; rr(210, 836, 420, 24, 12); ctx.fill(); rr(210, 880, 500, 14, 7); ctx.fill();
+    ctx.fillStyle = C.green; rr(210, 880, 500 * (.15 + .85 * ((CL * .18) % 1)), 14, 7); ctx.fill();
     ctx.fillStyle = C.blue; rr(760, 838, 240, 64, 32); ctx.fill();
     ctx.restore();
   }
@@ -461,7 +575,8 @@ footer img { height: 22px; }
     const kc = portrait ? W / 560 : H / 520;
     const half = W / (2 * kc);
     const cxRaw = (portrait ? camXp : camX)(Math.min(t, 7.9));
-    const close = { k: kc, cx: clamp(cxRaw, half, WW - half), cy: portrait ? WH - H / (2 * kc) : 470 };
+    const zin = 1 + .35 * Math.pow(1 - introK(), 3);
+    const close = { k: kc * zin, cx: clamp(cxRaw, half, WW - half), cy: portrait ? WH - H / (2 * kc) : 470 };
     const kf = Math.min(W * .97 / (WW + 120), H * .9 / (WH + 120));
     const full = { k: kf, cx: WW / 2, cy: 500 - (portrait ? .05 : 0) * H / kf };
     const ke = portrait ? W * .9 / (WW + 120) : Math.min(W * .46 / (WW + 120), H * .4 / (WH + 120));
@@ -476,6 +591,9 @@ footer img { height: 22px; }
 
   function render(t) {
     const cam = camera(t);
+    const land = seg(t, 6.93, 7.35);
+    if (land > 0 && land < 1) { const a = (1 - land) * 9 / cam.k * (W / 1280); cam.cx += Math.sin(CL * 70) * a; cam.cy += Math.cos(CL * 55) * a; }
+    cam.cx += mxs * 24 / cam.k * (W / 1280); cam.cy += mys * 14 / cam.k * (W / 1280);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // fond hors du monde : le ciel, puis le bleu Noya
     const bk = seg(t, 10.9, 12.8);
@@ -484,7 +602,12 @@ footer img { height: 22px; }
     if (bk > 0) {
       const g = ctx.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, '#1366db'); g.addColorStop(.55, '#0049ad'); g.addColorStop(1, '#00296b');
-      ctx.globalAlpha = bk; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      ctx.globalAlpha = bk; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 16; i++) {
+        const r = (30 + (i * 37) % 90) * Math.min(W, H) / 800, x = ((i * 0.137 + CL * .012 * (1 + i % 3)) % 1.2 - .1) * W, y = H * (((i * .29) % 1)) + Math.sin(CL * .6 + i) * 30;
+        ctx.fillStyle = i % 4 ? 'rgba(255,255,255,.06)' : 'rgba(255,178,63,.18)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     ctx.setTransform(dpr * cam.k, 0, 0, dpr * cam.k, dpr * (W / 2 - cam.cx * cam.k), dpr * (H / 2 - cam.cy * cam.k));
     // le téléphone autour du monde
@@ -532,7 +655,8 @@ footer img { height: 22px; }
       const b = seg(s, o.c, o.d);
       o.lines.forEach((ln, n) => {
         const gap = (o.b - o.a) * .18 * n;
-        const a = eoc(seg(s, o.a + gap, o.b + gap));
+        let a = eoc(seg(s, o.a + gap, o.b + gap));
+        if (o.el.id === 's0') a = Math.min(a, eoc(clamp((introK() * 1.4 - n * .14) / .8)));
         ln.style.transform = `translateY(${((1 - a) - b * b) * 112}%)`;
       });
       o.fades.forEach((f) => { f.style.opacity = eoc(seg(s, o.a, o.b)) * (1 - b); });
@@ -575,17 +699,37 @@ footer img { height: 22px; }
     dirty = true;
   }
 
-  let s = 0, goal = 0, last = performance.now(), dirty = true, lastT = -1;
+  let s = 0, goal = 0, last = performance.now(), dirty = true, lastT = -1, lastY = scrollY, boost = 0;
+  const prog = document.getElementById('prog');
+  const phs = [...document.querySelectorAll('.row .ph img')];
+  const tracks = [...document.querySelectorAll('.track')];
+  tracks.forEach((tr, i) => { tr._dir = +tr.dataset.v; tr._n = i ? 3 : 2; tr._x = tr._dir > 0 ? -tr.scrollWidth / tr._n : 0; });
+  // apparitions au défilement
+  document.querySelectorAll('.row .tx > *, #faq details').forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--d', ((i % 5) * .08) + 's'); });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    if (e.target.id === 'prix') countDown();
+  }), { threshold: .18 });
+  document.querySelectorAll('.rv, .sl, .row').forEach((el) => io.observe(el));
+  function countDown() {
+    const el = document.getElementById('count'); if (reduce) return;
+    const t0 = performance.now() + 500;
+    const step = (n) => { const k = eoc(clamp((n - t0) / 1600)); el.textContent = (Math.round(lerp(6700, 4500, k) / 10) * 10).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' F'; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     const stageH = innerHeight;
-    goal = scrollY / stageH;
+    goal = scrollY / stageH * SPEED;
     if (reduce) s = goal;
-    else { s += (goal - s) * (1 - Math.exp(-dt / .1)); if (Math.abs(goal - s) < .0003) s = goal; }
+    else { s += (goal - s) * (1 - Math.exp(-dt / .075)); if (Math.abs(goal - s) < .0003) s = goal; }
     const sc = clamp(s, 0, 7.2);
     let t = filmTime(sc);
     if (reduce) t = sc < .9 ? 0 : sc < 2.5 ? 5 : sc < 4 ? 7.3 : sc < 5 ? 10.9 : 15;
-    if ((dirty || t !== lastT) && s < 7.1) { render(t); lastT = t; dirty = false; }
+    if (!reduce) CL = now / 1000;
+    mxs += (MX - mxs) * (1 - Math.exp(-dt / .25)); mys += (MY - mys) * (1 - Math.exp(-dt / .25));
+    if ((dirty || t !== lastT || !reduce) && s < 7.1) { render(t); lastT = t; dirty = false; }
     updateText(s);
     const p = clamp(s / 6);
     ball.style.transform = `translateY(${p * rail.clientHeight}px) rotate(${p * 900}deg)`;
@@ -593,9 +737,37 @@ footer img { height: 22px; }
     nav.classList.toggle('solid', s > 6.5);
     const k = reduce ? 1 : clamp((scrollY + innerHeight * .72 - secTop) / secH);
     thread.style.strokeDashoffset = threadLen * (1 - k);
+    // barre de progression, parallaxe des téléphones, bandeaux
+    prog.style.transform = `scaleX(${clamp(scrollY / (document.documentElement.scrollHeight - innerHeight))})`;
+    const vel = (scrollY - lastY) / Math.max(dt, .001); lastY = scrollY;
+    boost += (Math.min(Math.abs(vel), 4000) / 4000 * 6 - boost) * (1 - Math.exp(-dt / .25));
+    if (!reduce) {
+      for (const im of phs) {
+        const b = im.parentNode.getBoundingClientRect();
+        if (b.bottom < -200 || b.top > innerHeight + 200) continue;
+        const c = (b.top + b.height / 2 - innerHeight / 2) / innerHeight;
+        im.style.setProperty('--py', (c * -70).toFixed(1) + 'px');
+        im.style.setProperty('--pr', (c * (im.closest('.flip') ? -4 : 4) + mxs * 3 + clamp(vel / 900, -3, 3)).toFixed(2) + 'deg');
+        im.style.setProperty('--ps', (1 - Math.min(.14, Math.abs(c) * .16)).toFixed(3));
+      }
+      tracks.forEach((tr) => {
+        tr._x = (tr._x || 0) + tr._dir * dt * (90 + boost * 200);
+        const w = tr.scrollWidth / tr._n;
+        if (tr._x < -w) tr._x += w; if (tr._x > 0) tr._x -= w;
+        tr.style.transform = `translateX(${tr._x}px) skewX(${(-tr._dir * boost * 1.4).toFixed(2)}deg)`;
+      });
+    }
     requestAnimationFrame(frame);
   }
 
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || reduce) return;
+    MX = e.clientX / innerWidth * 2 - 1; MY = e.clientY / innerHeight * 2 - 1;
+    document.querySelectorAll('.btn').forEach((b) => {
+      const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+      b.style.translate = d < 140 ? `${dx * .22}px ${dy * .3}px` : '0 0';
+    });
+  });
   addEventListener('resize', layout);
   addEventListener('load', layout);
   document.fonts && document.fonts.ready.then(layout);
