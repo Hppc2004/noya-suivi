@@ -112,6 +112,31 @@ details p { margin-top: .8em; max-width: 40em; color: #33405f; font-size: clamp(
 footer { padding: 30px var(--pad) 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 15px; }
 footer img { height: 22px; }
 
+/* Vidéos motion design */
+.vcard { position: relative; z-index: 1; margin-top: clamp(50px,7vw,110px); border-radius: clamp(24px,3vw,44px); overflow: hidden;
+  box-shadow: 0 40px 90px rgba(0,41,107,.22); background: #fff4e2; transform: scale(var(--vs, .92)); will-change: transform; }
+.vcard video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.vcard .cap { z-index: 1; position: absolute; left: clamp(18px,3vw,48px); bottom: clamp(18px,3vw,44px); max-width: 15em; color: #fff;
+  font-size: clamp(26px, 4vw, 66px); font-weight: 800; letter-spacing: -.05em; line-height: .95; text-shadow: 0 4px 30px rgba(0,30,90,.45); }
+.vcard .cap small { display: block; margin-top: .5em; font-size: .34em; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; max-width: 22em; }
+.vcard.light .cap { color: var(--ink); text-shadow: none; top: clamp(18px,3vw,44px); bottom: auto; }
+.vcard::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,41,107,.55), transparent 55%); }
+.vcard.light::after { background: linear-gradient(180deg, rgba(255,244,226,.85), transparent 45%); }
+#final { position: relative; margin: clamp(40px,6vw,100px) var(--pad) 0; border-radius: clamp(24px,3vw,44px); overflow: hidden; background: #0b3d99; color: #fff; }
+#final video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#final .in2 { position: relative; display: grid; align-content: center; gap: 22px; min-height: min(78vh, 720px); padding: clamp(28px,5vw,80px); max-width: 640px;
+  background: linear-gradient(90deg, rgba(0,41,107,.85), rgba(0,41,107,.35) 70%, transparent); }
+#final h2 { font-size: clamp(48px, 7.4vw, 136px); }
+#final p { font-size: clamp(18px, 1.6vw, 24px); max-width: 22em; }
+#final .btns { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+#final .btn { background: #fff; color: var(--accent); }
+#final .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+@media (max-width: 760px), (orientation: portrait) {
+  .vcard video { aspect-ratio: 4 / 3; }
+  .vcard .cap { font-size: 28px; }
+  #final .btn { font-size: 16px; padding: 0 20px; white-space: nowrap; }
+  #final .in2 { min-height: 640px; max-width: none; align-content: end; background: linear-gradient(0deg, rgba(0,41,107,.92) 35%, rgba(0,41,107,.2) 75%, transparent); }
+}
 /* Animations des sections */
 .rv { opacity: 0; transform: translate(var(--rx, 0px), 46px); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .75s cubic-bezier(.2,1.25,.3,1), translate .3s ease-out; transition-delay: var(--d, 0s); }
 .rv.in { opacity: 1; transform: none; }
@@ -225,6 +250,11 @@ details[open] summary::after { transform: rotate(180deg); }
     <svg id="yarn" aria-hidden="true"><path id="thread"/></svg>
     <h2 class="sl"><span class="ln"><span>Deux métiers.</span></span><span class="ln" style="--i:1"><span>Une seule appli.</span></span></h2>
 
+    <div class="vcard rvv">
+      <video muted playsinline loop preload="none" poster="assets/video-carte.jpg" data-src="assets/video-carte.mp4" aria-label="Animation : sur une carte d’Abidjan, des colis sont reliés par une seule tournée qu’un scooter Noya suit"></video>
+      <p class="cap sl"><span class="ln"><span>Tous vos clients,</span></span><span class="ln" style="--i:1"><span>une seule route.</span></span><small>Noya regroupe vos livraisons par zone et trace la tournée.</small></p>
+    </div>
+
     <article class="row" id="boutique">
       <div class="ph"><span class="chip" style="left:-2%;top:16%;--d:.4s"><i class="live"></i><span>Tournée publiée</span></span><span class="chip blue" style="right:0;bottom:18%;--d:.7s;--f:1s"><span>5 clients · 1 livreur</span></span><img src="assets/01-accueil.webp" alt="Écran d’accueil de la boutique dans l’application Noya : prochaine tournée et clients à livrer" width="640" height="1385" loading="lazy"></div>
       <div class="tx">
@@ -244,6 +274,11 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
       <div class="ph"><span class="chip gold" style="right:2%;top:20%;--d:.4s"><span>+ 4 050 F</span></span><span class="chip" style="left:0;bottom:22%;--d:.7s;--f:1.4s"><i style="--g:#ffb23f"></i><span>90 % pour vous</span></span><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
     </article>
+
+    <div class="vcard light rvv">
+      <video muted playsinline loop preload="none" poster="assets/video-livreur.jpg" data-src="assets/video-livreur.mp4" aria-label="Animation : un livreur Noya à scooter traverse un quartier et récupère des colis"></video>
+      <p class="cap sl"><span class="ln"><span>Des courses,</span></span><span class="ln" style="--i:1"><span>chaque jour.</span></span></p>
+    </div>
 
     <article class="row" id="prix">
       <div class="ph"><span class="chip gold" style="right:4%;top:12%;--d:.9s"><span>−33 %</span></span><span class="chip" style="left:0;bottom:16%;--d:.6s;--f:.8s"><i class="live"></i><span>Livreur en route</span></span><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
@@ -286,6 +321,14 @@ details[open] summary::after { transform: rotate(180deg); }
     <details><summary>Comment le client reçoit-il son colis ?</summary><p>Il reçoit un lien pour suivre le livreur en direct. À la remise, il donne son code secret : sans ce code, le colis n’est pas remis. Le livreur encaisse l’article si besoin, et la boutique confirme dans l’application quand l’argent lui est reversé.</p></details>
     <details><summary>Dans quels quartiers ?</summary><p>Les 11 communes d’Abidjan : Abobo, Adjamé, Attécoubé, Bingerville, Cocody, Koumassi, Marcory, Plateau, Port-Bouët, Treichville et Yopougon.</p></details>
     <details><summary>Et sur iPhone ?</summary><p>En attendant l’App Store, utilisez Noya directement dans Safari : touchez « Utiliser sur iPhone », puis Partager → « Sur l’écran d’accueil ». L’icône Noya s’ajoute comme une appli, avec le même compte que sur Android.</p></details>
+  </section>
+  <section id="final">
+    <video muted playsinline loop preload="none" poster="assets/video-appli.jpg" data-src="assets/video-appli.mp4" aria-label="Animation : des colis, des repères et des validations sortent d’un téléphone"></video>
+    <div class="in2">
+      <h2 class="sl"><span class="ln"><span>Prêt à</span></span><span class="ln" style="--i:1"><span>livrer ?</span></span></h2>
+      <p class="rv">Créez votre compte en une minute, boutique ou livreur.</p>
+      <div class="btns rv"><a class="btn" href="telecharger/Noya.apk" download="Noya.apk">Télécharger pour Android</a><a class="btn ghost" href="app/">Utiliser sur iPhone</a></div>
+    </div>
   </section>
   <footer><img src="assets/wordmark.png" alt="Noya" width="80" height="22"><span>Livraison groupée · Abidjan, Côte d’Ivoire</span></footer>
 </main>
@@ -716,7 +759,7 @@ details[open] summary::after { transform: rotate(180deg); }
     e.target.classList.add('in'); io.unobserve(e.target);
     if (e.target.id === 'prix') countDown();
   }), { threshold: .18 });
-  document.querySelectorAll('.rv, .sl, .row').forEach((el) => io.observe(el));
+  document.querySelectorAll('.rv, .sl, .row, .vcard').forEach((el) => io.observe(el));
   function countDown() {
     const el = document.getElementById('count'); if (reduce) return;
     const t0 = performance.now() + 500;
@@ -778,6 +821,22 @@ details[open] summary::after { transform: rotate(180deg); }
     if (apk && web) { apk.classList.replace('pulse', 'ghost'); web.classList.replace('ghost', 'pulse'); web.parentNode.prepend(web); }
     document.querySelectorAll('a[href="#telecharger"].btn').forEach((a) => { a.textContent = 'Ouvrir l’appli'; });
   }
+  const vids = [...document.querySelectorAll('video[data-src]')];
+  const vio = new IntersectionObserver((es) => es.forEach((e) => {
+    const vd = e.target;
+    if (e.isIntersecting) { if (!vd.src) { vd.src = vd.dataset.src; } if (!reduce) vd.play().catch(() => {}); }
+    else vd.pause();
+  }), { rootMargin: '200px 0px' });
+  vids.forEach((vd) => vio.observe(vd));
+  const vcards = [...document.querySelectorAll('.vcard')];
+  (function vloop() {
+    if (!reduce) for (const c of vcards) {
+      const b = c.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue;
+      const k = clamp(1 - (b.top + b.height / 2 - innerHeight / 2) / innerHeight);
+      c.style.setProperty('--vs', (0.9 + 0.1 * eoc(clamp(k * 1.6))).toFixed(3));
+    }
+    requestAnimationFrame(vloop);
+  })();
   addEventListener('resize', layout);
   addEventListener('load', layout);
   document.fonts && document.fonts.ready.then(layout);
