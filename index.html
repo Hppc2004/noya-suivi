@@ -1,309 +1,616 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0049AD" />
-<meta name="robots" content="noindex" />
-<title>Noya · Suivi de votre livraison</title>
-<link rel="preconnect" href="https://tiles.openfreemap.org" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // Anciens liens de suivi (…/noya-suivi/?t=…) : vers la page de suivi.
+  if (/[?&]t=/.test(location.search)) location.replace('suivi/' + location.search + location.hash);
+</script>
+<title>Noya : la livraison groupée à Abidjan</title>
+<meta name="description" content="Livrez tous vos clients en une seule tournée. Livreurs vérifiés, suivi en direct, code secret de remise. Application Android gratuite.">
+<meta name="theme-color" content="#0049AD">
+<link rel="icon" href="assets/icon.png">
+<meta property="og:title" content="Noya : la livraison groupée à Abidjan">
+<meta property="og:description" content="Livrez tous vos clients en une seule tournée.">
+<meta property="og:image" content="https://hppc2004.github.io/noya-suivi/assets/icon.png">
+<link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --blue: #0049AD; --blue2: #1366DB; --deep: #00296B; --ink: #0B1530; --muted: #667290; --gold: #FFB23F; --green: #0C9467; --line: #E6EAF2; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: var(--ink); background: #F3F5FA; }
-  #map { position: fixed; inset: 0; }
-  .top { position: fixed; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 14px) 16px 14px;
-    background: linear-gradient(135deg, var(--blue2), var(--blue) 55%, var(--deep)); color: #fff; z-index: 5;
-    border-radius: 0 0 26px 26px; box-shadow: 0 10px 30px rgba(0,41,107,.28); }
-  .brand { display: flex; align-items: center; justify-content: space-between; font-weight: 800; letter-spacing: 1px; font-size: 20px; }
-  .live { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.16); padding: 5px 10px; border-radius: 99px; letter-spacing: 0; }
-  .live i { width: 7px; height: 7px; border-radius: 9px; background: #5CF0B0; box-shadow: 0 0 0 0 rgba(92,240,176,.7); animation: beat 1.6s infinite; }
-  @keyframes beat { 70% { box-shadow: 0 0 0 8px rgba(92,240,176,0) } 100% { box-shadow: 0 0 0 0 rgba(92,240,176,0) } }
-  .title { font-size: 24px; font-weight: 800; margin: 12px 0 2px; letter-spacing: -.4px; }
-  .sub { font-size: 14px; opacity: .85; }
-  .eta { font-size: 34px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-radius: 26px 26px 0 0;
-    padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px); box-shadow: 0 -8px 30px rgba(11,21,48,.14);
-    transform: translateY(110%); transition: transform .7s cubic-bezier(.2,1.2,.3,1); }
-  .sheet.on { transform: none; }
-  .row { display: flex; align-items: center; gap: 12px; }
-  .avatar { width: 46px; height: 46px; border-radius: 15px; background: #EAF1FD; display: flex; align-items: center; justify-content: center; font-size: 22px; }
-  .name { font-weight: 800; font-size: 16px; }
-  .small { color: var(--muted); font-size: 13px; line-height: 1.4; }
-  .btns { display: flex; gap: 10px; margin-top: 14px; }
-  .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 16px; border: 0;
-    font: inherit; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform .15s; }
-  .btn:active { transform: scale(.96); }
-  .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 8px 18px rgba(0,73,173,.25); }
-  .btn.soft { background: #EAF1FD; color: var(--blue); }
-  .steps { display: flex; gap: 6px; margin: 14px 0 4px; }
-  .steps span { flex: 1; height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; position: relative; }
-  .steps span.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--gold), #FFA92B); animation: fill .8s ease-out both; }
-  @keyframes fill { from { transform: translateX(-100%) } }
-  .toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.9); background: var(--ink); color: #fff; padding: 14px 18px;
-    border-radius: 16px; font-weight: 700; opacity: 0; transition: all .35s; z-index: 9; pointer-events: none; text-align: center; max-width: 80%; }
-  .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  .center { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; z-index: 8; background: #F3F5FA; }
-  .done { width: 92px; height: 92px; border-radius: 99px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center;
-    font-size: 50px; margin: 0 auto 16px; animation: flip .9s cubic-bezier(.2,1.5,.4,1); border: 5px solid #fff; box-shadow: 0 10px 30px rgba(12,148,103,.35); }
-  @keyframes flip { from { transform: perspective(400px) rotateY(180deg) scale(.4); } }
-  /* Repères */
-  .mk .b { display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(11,21,48,.28); animation: drop .8s cubic-bezier(.2,1.5,.4,1) both; }
-  @keyframes drop { 0% { transform: perspective(300px) translateY(-46px) rotateX(70deg) scale(.4); opacity: 0 } 100% { transform: var(--rest, none); opacity: 1 } }
-  .dest { }
-  .dest .b { width: 40px; height: 40px; background: var(--gold); border: 4px solid #fff; border-radius: 50% 50% 50% 6px; --rest: rotate(-45deg); transform: var(--rest); }
-  .dest .b svg { transform: rotate(45deg); }
-  .dest::before { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 99px;
-    background: rgba(255,178,63,.45); animation: pulse 2s ease-out infinite; }
-  @keyframes pulse { 0% { transform: scale(.7); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
-  .drv { width: 54px; height: 54px; }
-  .drv .h { position: absolute; inset: 0; border-radius: 99px; background: rgba(19,102,219,.22); animation: pulse 2.2s ease-out infinite; }
-  .vehrow { display: none; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
-  .vehrow i { width: 12px; height: 12px; border-radius: 99px; border: 1px solid rgba(11,21,48,.2); display: inline-block; vertical-align: -1px; margin-right: 5px; }
-  .plate { font-weight: 800; font-size: 12.5px; letter-spacing: 1px; padding: 2px 7px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; }
-  .drvtag { display: flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .6px;
-    padding: 5px 8px 5px 6px; border-radius: 9px; border: 1.5px solid var(--ink); white-space: nowrap; box-shadow: 0 4px 12px rgba(11,21,48,.28); pointer-events: none; }
-  .drvtag i { width: 12px; height: 12px; border-radius: 99px; border: 1px solid rgba(11,21,48,.25); }
-  .drv .d { position: absolute; left: 9px; top: 9px; width: 36px; height: 36px; border-radius: 99px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,41,107,.45); }
+@font-face { font-family: 'Jakarta'; src: url(assets/jakarta.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+:root {
+  --ink: #0b1530; --paper: #eef2fa; --accent: #0049ad; --accent-dk: #00388a;
+  --blue: #0049ad; --ochre: #a85f00; --gold: #ffb23f; --muted: #5d6886;
+  --pad: clamp(20px, 2.8vw, 48px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 600 18px/1.4 'Jakarta', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: clip; }
+p { letter-spacing: -.015em; margin: 0; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.055em; line-height: .88; margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 32px; border-radius: 99px;
+  background: var(--accent); color: #fff; font-size: 20px; letter-spacing: -.02em; text-decoration: none; border: 0; cursor: pointer;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), background .35s; }
+.btn:hover { transform: scale(1.04); background: var(--accent-dk); }
+.more { display: inline-block; padding: 10px 0 4px; border-bottom: 2px solid currentColor; text-decoration: none; font-size: clamp(17px,1.5vw,22px); }
+.more:hover { color: var(--accent); }
+
+/* Navigation */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+  padding: 18px var(--pad); transition: background .3s; }
+.nav.solid { background: var(--paper); }
+.logo { display: block; line-height: 0; }
+.logo img { height: 30px; width: auto; }
+.links { display: flex; gap: clamp(18px, 2.4vw, 38px); }
+.links a { text-decoration: none; font-size: 18px; }
+.links a:hover { color: var(--accent); }
+
+/* Rail : un petit colis qui descend */
+.rail { position: fixed; z-index: 9; right: calc(var(--pad) - 14px); top: 33vh; width: 28px; height: 34vh; pointer-events: none; transition: opacity .4s; }
+.rail::before { content: ''; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.rail svg { position: absolute; left: 3px; top: -11px; width: 22px; height: 22px; }
+.rail.off { opacity: 0; }
+
+/* Film */
+#top { height: 700svh; position: relative; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #fff4e2; }
+#film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.say { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.say a { pointer-events: auto; }
+.say .blk { position: absolute; }
+.ln { display: block; overflow: hidden; padding: .06em .08em .14em 0; margin-bottom: -.14em; }
+.ln > span { display: block; will-change: transform; }
+.say h1 { font-size: clamp(48px, 7.2vw, 132px); }
+.big { font-size: clamp(54px, 12.2vw, 220px); }
+.sub { font-size: clamp(18px, 1.75vw, 28px); line-height: 1.25; margin: .7em 0 .5em; }
+#s0 .blk { left: var(--pad); top: 14%; }
+#s0 .sub { margin-top: .9em; }
+#s1 .blk { left: 45%; top: 34%; }
+#s1 h2 { color: var(--blue); }
+#s2 .blk { left: var(--pad); top: 13%; }
+#s2 h2 { color: var(--ochre); }
+#s3 .blk { left: 62%; top: 60%; color: #fff; font-weight: 800; font-size: clamp(34px, 4.6vw, 84px); letter-spacing: -.05em; text-shadow: 0 2px 18px rgba(0,30,90,.35); }
+#s4 h2 { position: absolute; left: var(--pad); right: calc(var(--pad) + 36px); top: 11%; display: flex; justify-content: space-between;
+  font-size: clamp(54px, 11vw, 200px); color: #fff; }
+#s4 .sub { position: absolute; left: var(--pad); bottom: 36px; max-width: 12em; margin: 0; color: #fff; }
+#s4 .cta { position: absolute; right: calc(var(--pad) + 36px); bottom: 32px; }
+#s4 .cta .btn { background: #fff; color: var(--accent); }
+#s4 .cta .btn:hover { background: var(--gold); color: var(--ink); }
+
+/* Après le film */
+#noya { position: relative; overflow: clip; padding: clamp(110px,12vw,200px) var(--pad) clamp(60px,8vw,130px); }
+#noya > h2 { font-size: clamp(46px, 8.6vw, 160px); position: relative; z-index: 1; }
+#yarn { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
+#yarn path { fill: none; stroke: var(--accent); stroke-linecap: round; }
+.row { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(20px,5vw,90px);
+  margin-top: clamp(60px,8vw,130px); }
+.row .ph { display: flex; justify-content: center; }
+.row .ph img { width: auto; max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 34px;
+  box-shadow: 0 30px 70px rgba(0,41,107,.22); background: #fff; }
+.row h3 { font-size: clamp(44px, 6.6vw, 122px); }
+.row p { margin-top: 1.1em; max-width: 22em; font-size: clamp(18px, 1.6vw, 25px); }
+.row .tx > a { margin-top: 1.2em; }
+.row.flip .tx { order: 1; padding-left: clamp(0px, 5vw, 90px); }
+.row.flip .ph { order: 2; }
+.price { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-top: .6em; }
+.price s { color: var(--muted); font-size: clamp(22px, 2.4vw, 40px); }
+.price b { color: var(--accent); font-size: clamp(34px, 4vw, 66px); letter-spacing: -.04em; }
+.note { font-size: 14px !important; color: var(--muted); }
+#telecharger .ph img { border-radius: 40px; padding: clamp(16px, 2vw, 28px); max-width: min(440px, 100%); }
+#telecharger .btns { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 1.4em; }
+#faq { position: relative; z-index: 1; padding: clamp(40px,6vw,100px) var(--pad) clamp(60px,8vw,120px); max-width: 1100px; }
+#faq h2 { font-size: clamp(46px, 8.6vw, 160px); margin-bottom: .4em; }
+details { border-top: 2px solid rgba(11,21,48,.12); padding: 20px 0; }
+details:last-of-type { border-bottom: 2px solid rgba(11,21,48,.12); }
+summary { cursor: pointer; list-style: none; font-size: clamp(20px, 2vw, 30px); letter-spacing: -.03em; display: flex; justify-content: space-between; gap: 20px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; color: var(--accent); font-weight: 800; }
+details[open] summary::after { content: '–'; }
+details p { margin-top: .8em; max-width: 40em; color: #33405f; font-size: clamp(17px, 1.4vw, 21px); }
+footer { padding: 30px var(--pad) 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 15px; }
+footer img { height: 22px; }
+
+@media (max-width: 760px), (orientation: portrait) {
+  .logo img { height: 25px; }
+  .links a { font-size: 16px; }
+  .links a.hide-s { display: none; }
+  .rail { right: 4px; height: 26vh; top: 37vh; }
+  #s0 .blk, #s1 .blk, #s2 .blk { left: 20px; right: 40px; top: 92px; }
+  .say h1 { font-size: min(14.4vw, 96px); }
+  .big { font-size: min(25vw, 150px); }
+  #s3 .blk { left: 24%; top: 54%; font-size: 52px; }
+  #s4 h2 { top: 92px; display: block; font-size: min(23vw, 140px); right: 40px; }
+  #s4 .sub { top: calc(104px + min(44vw, 270px)); bottom: auto; }
+  #s4 .cta { left: 20px; right: auto; top: calc(176px + min(44vw, 270px)); bottom: auto; }
+  .row, .row.flip { grid-template-columns: 1fr; }
+  .row .ph, .row.flip .ph { order: 0; }
+  .row.flip .tx { order: 1; padding-left: 0; }
+  .row .tx { padding-right: 26px; }
+  .row .ph img { max-height: 70vh; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div class="top">
-  <div class="brand">NOYA <span class="live" id="live"><i></i>En direct</span></div>
-  <div class="title" id="title">Suivi de votre colis</div>
-  <div class="sub" id="sub">Chargement…</div>
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Noya, accueil"><img src="assets/wordmark.png" alt="Noya" width="110" height="30"></a>
+  <nav class="links"><a href="#boutique" class="hide-s">Boutiques</a><a href="#livreur" class="hide-s">Livreurs</a><a href="#telecharger">Télécharger</a></nav>
+</header>
+<div class="rail" id="rail" aria-hidden="true">
+  <svg viewBox="0 0 22 22" id="ball"><rect x="2" y="2" width="18" height="18" rx="3" fill="#ffb23f"/><rect x="9.5" y="2" width="3" height="18" fill="#0049ad"/><path d="M2 8h18" stroke="#c97f12" stroke-width="1"/></svg>
 </div>
-<div class="sheet" id="sheet">
-  <div class="row">
-    <div class="avatar" id="veh">🛵</div>
-    <div style="flex:1">
-      <div class="name" id="dname">Votre livreur</div>
-      <div class="vehrow" id="vehrow"><span class="small" id="vehtxt"></span><span class="plate" id="plate"></span></div>
-      <div class="small" id="dline"></div>
+
+<main>
+  <div id="top">
+    <div class="stage">
+      <canvas id="film" role="img" aria-label="Un colis traverse Abidjan, du quartier à la lagune puis au marché, et ce monde se révèle être la carte de suivi de l'application Noya sur un téléphone"></canvas>
+      <div class="say" id="s0"><div class="blk">
+        <h1><span class="ln"><span>Tout part</span></span><span class="ln"><span>d’un colis.</span></span></h1>
+        <p class="sub"><span class="ln"><span>La livraison groupée à Abidjan.</span></span></p>
+      </div></div>
+      <div class="say" id="s1"><div class="blk">
+        <h2 class="big"><span class="ln"><span>Un livreur.</span></span></h2>
+        <p class="sub"><span class="ln"><span>Vérifié, et suivi en direct.</span></span></p>
+        <span class="ln"><span><a class="more" href="#livreur">Voir les livreurs</a></span></span>
+      </div></div>
+      <div class="say" id="s2"><div class="blk">
+        <h2 class="big"><span class="ln"><span>Cinq</span></span><span class="ln"><span>colis.</span></span></h2>
+        <p class="sub"><span class="ln"><span>Une tournée. Chacun paie moins.</span></span></p>
+      </div></div>
+      <div class="say" id="s3"><div class="blk"><span class="ln"><span>Attendez.</span></span></div></div>
+      <div class="say" id="s4">
+        <h2><span class="ln"><span>Une</span></span><span class="ln"><span>tournée.</span></span></h2>
+        <p class="sub"><span class="ln"><span>Toute votre livraison, dans une appli.</span></span></p>
+        <div class="cta fade"><a class="btn" href="#telecharger">Télécharger l’appli</a></div>
+      </div>
     </div>
-    <div style="text-align:right"><div class="eta" id="eta"></div><div class="small" id="km"></div></div>
   </div>
-  <div class="steps" id="steps"><span></span><span></span><span></span></div>
-  <div class="small" id="hint"></div>
-  <div class="btns">
-    <a class="btn soft" id="call" href="#">📞 Appeler</a>
-    <button class="btn primary" id="share" type="button">📍 Envoyer ma position</button>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-<div class="center" id="msg" style="display:none"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <section id="noya">
+    <svg id="yarn" aria-hidden="true"><path id="thread"/></svg>
+    <h2>Deux métiers.<br>Une seule appli.</h2>
+
+    <article class="row" id="boutique">
+      <div class="ph"><img src="assets/01-accueil.webp" alt="Écran d’accueil de la boutique dans l’application Noya : prochaine tournée et clients à livrer" width="640" height="1385" loading="lazy"></div>
+      <div class="tx">
+        <h3>Boutiques.</h3>
+        <p>Ajoutez vos clients, publiez la tournée : un livreur vérifié vient tout récupérer. Chaque client reçoit un code secret et suit son colis en direct.</p>
+        <p>Partagez aussi votre lien de commande sur TikTok ou WhatsApp : vos clients commandent eux-mêmes.</p>
+        <a class="more" href="#telecharger">Créer mon compte boutique</a>
+      </div>
+    </article>
+
+    <article class="row flip" id="livreur">
+      <div class="tx">
+        <h3>Livreurs.</h3>
+        <p>Choisissez les tournées près de vous et gardez 90 % du prix : Noya ne prend que 10 % de commission.</p>
+        <p>Rechargez votre portefeuille par Mobile Money et suivez vos gains, tournée après tournée.</p>
+        <a class="more" href="#telecharger">Devenir livreur Noya</a>
+      </div>
+      <div class="ph"><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
+    </article>
+
+    <article class="row" id="prix">
+      <div class="ph"><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
+      <div class="tx">
+        <h3>Moins cher, pour chacun.</h3>
+        <p>Exemple : 5 clients depuis Cocody (2 à Cocody, puis Plateau, Marcory et Yopougon).</p>
+        <div class="price"><s>6 700 F</s><b>4 500 F</b></div>
+        <p>Livrés un par un, 6 700 F. En une tournée Noya, 4 500 F, soit 33 % de moins. Le livreur reçoit 4 050 F.</p>
+        <p class="note">Calculé avec le tarif de l’application, livraison le lendemain. Le prix exact s’affiche avant de publier.</p>
+      </div>
+    </article>
+
+    <article class="row flip" id="telecharger">
+      <div class="tx">
+        <h3>Téléchargez Noya.</h3>
+        <p>Scannez le code avec votre téléphone, ou touchez le bouton. Gratuit, pour Android.</p>
+        <div class="btns">
+          <a class="btn" href="telecharger/Noya.apk" download="Noya.apk">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.4.4 0 0 0-.69-.4l-1.86 3.22a11.4 11.4 0 0 0-9.78 0L5.25 5.9a.4.4 0 0 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+            Télécharger pour Android</a>
+          <a class="more" href="telecharger/">Aide à l’installation</a>
+        </div>
+        <p class="note">Version 1.9.1 · 49 Mo · iPhone : bientôt sur l’App Store.</p>
+      </div>
+      <div class="ph"><img src="assets/qr.png" alt="Code QR pour télécharger l’application Noya" width="940" height="940" loading="lazy"></div>
+    </article>
+  </section>
+
+  <section id="faq">
+    <h2>Questions.</h2>
+    <details><summary>Combien coûte une livraison ?</summary><p>Le prix dépend des quartiers et du nombre de clients. L’application l’affiche avant que vous publiiez la tournée : plus vos clients sont regroupés, moins chacun paie. Vous choisissez qui paie la livraison : vos clients, ou votre boutique.</p></details>
+    <details><summary>Qui sont les livreurs ?</summary><p>Des livreurs à moto inscrits sur Noya, avec leur plaque, la couleur du véhicule et leur pièce d’identité. Le nom et la moto du livreur s’affichent pour la boutique et pour chaque client.</p></details>
+    <details><summary>Comment le client reçoit-il son colis ?</summary><p>Il reçoit un lien pour suivre le livreur en direct. À la remise, il donne son code secret : sans ce code, le colis n’est pas remis. Le livreur encaisse l’article si besoin, et la boutique confirme dans l’application quand l’argent lui est reversé.</p></details>
+    <details><summary>Dans quels quartiers ?</summary><p>Les 11 communes d’Abidjan : Abobo, Adjamé, Attécoubé, Bingerville, Cocody, Koumassi, Marcory, Plateau, Port-Bouët, Treichville et Yopougon.</p></details>
+    <details><summary>Et sur iPhone ?</summary><p>L’application est disponible sur Android. La version iPhone arrive bientôt sur l’App Store.</p></details>
+  </section>
+  <footer><img src="assets/wordmark.png" alt="Noya" width="80" height="22"><span>Livraison groupée · Abidjan, Côte d’Ivoire</span></footer>
+</main>
+
 <script>
-(function () {
-  // Clé publique (publishable) : elle ne donne accès qu'aux fonctions prévues pour cette page.
-  var SUPABASE_URL = 'https://ekumrgshgozouqyvniwp.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_8_BBH4pvox710RiS_oizEw_3QpO0dOj';
-  var OSRM = 'https://router.project-osrm.org';
-  var POLL_MS = 5000;
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (s, a, b) => clamp((s - a) / (b - a));
+  const eoc = (k) => 1 - Math.pow(1 - k, 3);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const sm = (k) => k * k * (3 - 2 * k);
 
-  var token = new URLSearchParams(location.search).get('t') || '';
-  var $ = function (id) { return document.getElementById(id); };
-  // Couleurs du véhicule (mêmes que l'application).
-  var COLORS = { noir: ['#1B1D24', 'noir', 'noire'], blanc: ['#F4F5F7', 'blanc', 'blanche'], gris: ['#8A909C', 'gris', 'grise'],
-    rouge: ['#D62F2F', 'rouge', 'rouge'], bleu: ['#1D5FD1', 'bleu', 'bleue'], vert: ['#1E9E57', 'vert', 'verte'],
-    jaune: ['#F2C200', 'jaune', 'jaune'], orange: ['#F07A1A', 'orange', 'orange'], marron: ['#7A4A2A', 'marron', 'marron'] };
-  var tagMk = null, tagHtml = '';
-  var data = null, map = null, mapReady = false, destMk = null, drvMk = null, drvPos = null, drvHead = 0, route = null, routeFrom = null, fitted = false;
-
-  function toast(text) { var t = $('toast'); t.textContent = text; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2600); }
-  function message(html) { var m = $('msg'); m.innerHTML = html; m.style.display = 'flex'; }
-  function rpc(name, body) {
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
-      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  // Courbe monotone (Hermite, tangentes en moyenne harmonique).
+  function curve(pts) {
+    const n = pts.length, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return (x) => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0; while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
   }
-  function km(a, b) {
-    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
-    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    return 2 * R * Math.asin(Math.sqrt(s));
-  }
-  function fmtMin(m) { m = Math.max(1, Math.round(m)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
-  function fmtKm(k) { return k < 1 ? Math.max(10, Math.round(k * 100) * 10) + ' m' : (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) + ' km'; }
+  const filmTime = curve([[0, 0], [.5, .9], [1.4, 4.75], [2.1, 5.2], [2.9, 6.95], [3.6, 7.9], [4.2, 10.7], [4.6, 11.25], [5.25, 14.2], [6, 15]]);
 
-  if (!token || token.length < 20) {
-    message('<div><div style="font-size:44px">🔗</div><h2>Lien incomplet</h2><p class="small">Ouvrez le lien reçu par SMS ou WhatsApp en entier.</p></div>');
-    return;
+  /* ===================== Le film, dessiné ===================== */
+  const WW = 2170, WH = 1000;
+  const C = { ink: '#0b1530', blue: '#0049ad', blue2: '#1366db', deep: '#00296b', gold: '#ffb23f', gold2: '#f29a1f', green: '#0c9467',
+    sand: '#f1ddb8', sand2: '#e6c895', terra: '#e07a4f', cream: '#fff4e2', white: '#ffffff' };
+  const camX = curve([[0, 560], [.9, 580], [4.75, 1250], [5.2, 1280], [6.95, 1680], [7.9, 1720]]);
+  const camXp = curve([[0, 420], [.9, 440], [4.75, 1180], [5.2, 1200], [6.95, 1700], [7.9, 1720]]);
+
+  const canvas = document.getElementById('film');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1, portrait = false;
+
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function hexMix(a, b, k) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = (s) => Math.round(lerp((pa >> s) & 255, (pb >> s) & 255, k));
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  function skyAt(x) {
+    if (x < 640) return '#fff4e2';
+    if (x < 820) return hexMix('#fff4e2', '#ddebff', (x - 640) / 180);
+    if (x < 1380) return '#ddebff';
+    if (x < 1560) return hexMix('#ddebff', '#ffefd2', (x - 1380) / 180);
+    return '#ffefd2';
+  }
+  function groundY(x) {
+    if (x < 690) return 640 + 18 * Math.sin(x / 70) + 10 * Math.sin(x / 23);
+    if (x < 1480) return 1000;
+    return 650 + 16 * Math.sin(x / 80);
   }
 
-  // Carte
-  if (window.maplibregl) {
-    map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [-4.0, 5.33], zoom: 11, attributionControl: { compact: true } });
-    map.on('load', function () {
-      map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} }, lineMetrics: true });
-      map.addLayer({ id: 'casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 11 } });
-      map.addLayer({ id: 'line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-width': 6, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#1366DB', 1, '#FFB23F'] } });
-      if (map.getLayer('building-3d')) map.setPaintProperty('building-3d', 'fill-extrusion-color', '#DCE4F2');
-      mapReady = true;
-      if (route) setRoute(route.line);
-      render();
+  function person(x, y, s, body, skin = '#7a4a2e', head = null) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = body; rr(-22, -78, 44, 70, 18); ctx.fill();
+    ctx.fillStyle = C.ink; rr(-16, -14, 12, 16, 5); ctx.fill(); rr(4, -14, 12, 16, 5); ctx.fill();
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -98, 20, 0, 7); ctx.fill();
+    if (head) { ctx.fillStyle = head; ctx.beginPath(); ctx.arc(0, -104, 20, Math.PI, 0); ctx.fill(); }
+    ctx.restore();
+  }
+  function palm(x, y, h) {
+    ctx.strokeStyle = '#9a6a3c'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 22, y - h * .5, x + 8, y - h); ctx.stroke();
+    ctx.fillStyle = C.green;
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i - 2.5) * .55;
+      ctx.save(); ctx.translate(x + 8, y - h); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(48, 0, 52, 13, 0, 0, 7); ctx.fill(); ctx.restore();
+    }
+  }
+  function parcel(x, y, s, rot = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = 'rgba(11,21,48,.16)'; rr(-s / 2 + 4, -s / 2 + 6, s, s, s * .12); ctx.fill();
+    ctx.fillStyle = C.gold; rr(-s / 2, -s / 2, s, s, s * .12); ctx.fill();
+    ctx.fillStyle = '#e8961c'; ctx.fillRect(-s / 2, -s * .2, s, s * .05);
+    ctx.fillStyle = C.blue; ctx.fillRect(-s * .09, -s / 2, s * .18, s);
+    ctx.restore();
+  }
+  function moto(x, y, wheel, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const W1 = (cx) => {
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, -27, 27, 0, 7); ctx.fill();
+      ctx.fillStyle = '#c9d4e6'; ctx.beginPath(); ctx.arc(cx, -27, 12, 0, 7); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
+      for (let i = 0; i < 3; i++) { const a = wheel + i * 2.094; ctx.beginPath(); ctx.moveTo(cx, -27); ctx.lineTo(cx + Math.cos(a) * 12, -27 + Math.sin(a) * 12); ctx.stroke(); }
+    };
+    W1(-52); W1(56);
+    ctx.fillStyle = C.blue; ctx.beginPath();
+    ctx.moveTo(-70, -48); ctx.quadraticCurveTo(-60, -78, -20, -74); ctx.lineTo(30, -74); ctx.quadraticCurveTo(52, -74, 64, -52); ctx.lineTo(70, -40);
+    ctx.lineTo(-62, -38); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5d6886'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(56, -27); ctx.lineTo(40, -92); ctx.lineTo(54, -100); ctx.stroke();
+    ctx.fillStyle = C.ink; rr(-36, -86, 56, 14, 7); ctx.fill();
+    ctx.fillStyle = C.gold; rr(-96, -128, 52, 46, 9); ctx.fill();
+    ctx.fillStyle = C.blue; ctx.fillRect(-96, -110, 52, 9);
+    // pilote
+    ctx.fillStyle = C.deep; rr(-24, -150, 40, 70, 16); ctx.fill();
+    ctx.strokeStyle = C.deep; ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.moveTo(4, -130); ctx.lineTo(42, -100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6, -84); ctx.lineTo(24, -64); ctx.lineTo(20, -36); ctx.stroke();
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(-2, -170, 24, 0, 7); ctx.fill();
+    ctx.fillStyle = C.ink; rr(4, -178, 22, 14, 7); ctx.fill();
+    ctx.restore();
+  }
+  function house(x, y, w, h, wall, roof) {
+    ctx.fillStyle = wall; rr(x, y - h, w, h, 6); ctx.fill();
+    ctx.fillStyle = roof; rr(x - 8, y - h - 16, w + 16, 22, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(11,21,48,.55)';
+    for (let i = 0; i < Math.floor(w / 46); i++) rr(x + 14 + i * 46, y - h + 26, 20, 24, 4), ctx.fill();
+  }
+
+  // Trajet du colis (temps du film → position, rotation).
+  const motoX = (t) => t < 5.2 ? 1080 : t < 6.95 ? lerp(1080, 1690, sm(seg(t, 5.2, 6.95))) : 1690;
+  const motoY = (x) => x < 1490 ? 548 : x < 1570 ? lerp(548, 650 + 16 * Math.sin(1570 / 80), (x - 1490) / 80) : 650 + 16 * Math.sin(x / 80);
+  const STACK_X = 1830, PS = 58;
+  function parcelAt(t) {
+    if (t < .9) return { x: 345, y: 590 + Math.sin(t * 6) * 3, r: 0 };
+    if (t < 4.75) {
+      const u = seg(t, .9, 4.75), e = sm(u);
+      const x = lerp(345, 1048, e), base = lerp(590, 413, e);
+      const hop = Math.abs(Math.sin(e * Math.PI * 3)) * (230 * (1 - e) + 50);
+      return { x, y: base - hop, r: e * Math.PI * 4 };
+    }
+    const mx = motoX(t), my = motoY(mx);
+    if (t < 6.55) return { x: mx - 32, y: my - 125, r: 0 };
+    const top = STACK_X, ty = groundY(STACK_X) - PS * 4.5;
+    const u = sm(seg(t, 6.55, 6.95));
+    return { x: lerp(mx - 32, top, u), y: lerp(my - 125, ty, u) - Math.sin(u * Math.PI) * 120, r: (1 - u) * -1.2 };
+  }
+
+  function drawWorld(t) {
+    // ciel
+    const g = ctx.createLinearGradient(0, 0, WW, 0);
+    g.addColorStop(0, '#fff4e2'); g.addColorStop(.29, '#fff4e2'); g.addColorStop(.38, '#ddebff'); g.addColorStop(.63, '#ddebff'); g.addColorStop(.72, '#ffefd2'); g.addColorStop(1, '#ffefd2');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, WW, WH);
+    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(520, 190, 66, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    [[300, 150], [980, 120], [1240, 210], [1720, 140], [2020, 220]].forEach(([x, y], i) => {
+      const dx = (t * 6 + i * 40) % 60; ctx.beginPath(); ctx.ellipse(x + dx, y, 70, 24, 0, 0, 7); ctx.ellipse(x + dx + 40, y - 16, 44, 22, 0, 0, 7); ctx.fill();
     });
-  }
-
-  function setDest(d) {
-    if (!map || !d) return;
-    if (!destMk) {
-      var el = document.createElement('div'); el.className = 'mk dest';
-      el.innerHTML = '<div class="b"><svg width="20" height="20" viewBox="0 0 24 24" fill="#3A2200"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></div>';
-      destMk = new maplibregl.Marker({ element: el }).setLngLat([d.lng, d.lat]).addTo(map);
-    } else destMk.setLngLat([d.lng, d.lat]);
-  }
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function setTag(p) {
-    var dr = data && data.driver, c = dr && COLORS[dr.color];
-    var html = p && dr && (dr.plate || c) ? (c ? '<i style="background:' + c[0] + '"></i>' : '') + esc(dr.plate || dr.name || 'Livreur') : '';
-    if (!html) { if (tagMk) { tagMk.remove(); tagMk = null; tagHtml = ''; } return; }
-    if (!tagMk) {
-      var el = document.createElement('div'); el.className = 'drvtag';
-      tagMk = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -30] }).setLngLat([p.lng, p.lat]).addTo(map);
+    // collines lointaines
+    ctx.fillStyle = '#f6e6c8';
+    ctx.beginPath(); ctx.moveTo(0, 560); for (let x = 0; x <= 720; x += 20) ctx.lineTo(x, 545 + 30 * Math.sin(x / 110)); ctx.lineTo(720, WH); ctx.lineTo(0, WH); ctx.fill();
+    // quartier
+    house(40, 600, 90, 120, '#ffffff', C.blue2);
+    house(430, 610, 120, 150, C.terra, C.deep);
+    house(575, 612, 96, 110, '#ffffff', C.terra);
+    palm(395, 640, 190); palm(660, 630, 150);
+    // boutique
+    ctx.fillStyle = '#ffffff'; rr(130, 440, 190, 200, 8); ctx.fill();
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#ffffff' : C.blue; ctx.beginPath(); ctx.moveTo(120 + i * 35, 436); ctx.lineTo(155 + i * 35, 436); ctx.lineTo(150 + i * 35, 490); ctx.lineTo(125 + i * 35, 490); ctx.fill(); }
+    ctx.fillStyle = C.blue; ctx.beginPath(); for (let i = 0; i < 6; i++) ctx.arc(137.5 + i * 35, 490, 17.5, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = C.gold; rr(190, 410, 70, 26, 13); ctx.fill();
+    ctx.fillStyle = 'rgba(11,21,48,.7)'; rr(165, 530, 56, 110, 6); ctx.fill();
+    ctx.fillStyle = '#ddebff'; rr(236, 530, 64, 56, 6); ctx.fill();
+    person(300, 640, 1, C.blue, '#7a4a2e', C.ink);
+    // sol du quartier
+    ctx.fillStyle = C.sand; ctx.beginPath(); ctx.moveTo(0, WH);
+    for (let x = 0; x <= 720; x += 10) ctx.lineTo(x, groundY(x)); ctx.lineTo(760, 700); ctx.lineTo(760, WH); ctx.fill();
+    ctx.fillStyle = C.sand2; ctx.beginPath(); ctx.moveTo(0, WH);
+    for (let x = 0; x <= 760; x += 10) ctx.lineTo(x, 760 + 20 * Math.sin(x / 60)); ctx.lineTo(760, WH); ctx.fill();
+    // lagune
+    ctx.fillStyle = C.blue; ctx.fillRect(700, 610, 800, WH - 610);
+    for (let r = 0; r < 7; r++) {
+      const y = 640 + r * 55, ph = t * .9 + r * 1.7;
+      ctx.strokeStyle = r % 2 ? C.blue2 : 'rgba(255,255,255,.45)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let x = 700; x <= 1500; x += 8) ctx.lineTo(x, y + 9 * Math.sin(x / 34 + ph));
+      ctx.stroke();
     }
-    if (html !== tagHtml) { tagMk.getElement().innerHTML = html; tagHtml = html; }
-  }
-  function setDriver(p) {
-    if (!map) return;
-    setTag(p);
-    if (!p) { if (drvMk) { drvMk.remove(); drvMk = null; drvPos = null; } return; }
-    var col = data && data.driver && COLORS[data.driver.color];
-    var to = [p.lng, p.lat], head = p.heading == null ? drvHead : p.heading;
-    if (!drvMk) {
-      var el = document.createElement('div'); el.className = 'drv';
-      el.innerHTML = '<div class="h"></div><div class="d"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 20 21 12 16.5 4 21z" fill="#0049AD"/></svg></div>';
-      if (col) el.querySelector('.d').style.boxShadow = '0 0 0 4px ' + col[0] + ', 0 6px 16px rgba(0,41,107,.45)';
-      drvMk = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(to).setRotation(head).addTo(map);
-      drvPos = to; drvHead = head; return;
+    ctx.fillStyle = C.sand; ctx.beginPath(); ctx.moveTo(690, 640); ctx.quadraticCurveTo(740, 660, 770, WH); ctx.lineTo(600, WH); ctx.fill();
+    // pont
+    ctx.fillStyle = '#c9d4e6'; for (let x = 790; x < 1480; x += 150) ctx.fillRect(x, 566, 22, WH - 566);
+    ctx.fillStyle = '#eef2fa'; ctx.fillRect(660, 548, 860, 18);
+    ctx.strokeStyle = '#c9d4e6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(660, 520); ctx.lineTo(1520, 520); ctx.stroke();
+    for (let x = 670; x < 1520; x += 40) { ctx.beginPath(); ctx.moveTo(x, 520); ctx.lineTo(x, 548); ctx.stroke(); }
+    // marché
+    ctx.fillStyle = '#ffd88f'; ctx.beginPath(); ctx.moveTo(1440, WH);
+    for (let x = 1440; x <= WW; x += 10) ctx.lineTo(x, 600 + 34 * Math.sin(x / 140)); ctx.lineTo(WW, WH); ctx.fill();
+    [[1640, C.green], [1990, C.blue], [2110, C.terra]].forEach(([x, col]) => {
+      ctx.strokeStyle = '#9a6a3c'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, groundY(x)); ctx.lineTo(x, groundY(x) - 160); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, groundY(x) - 160, 74, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#ffffff'; rr(x - 60, groundY(x) - 70, 120, 26, 8); ctx.fill();
+    });
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(1480, WH); ctx.lineTo(1480, 680);
+    for (let x = 1480; x <= WW; x += 10) ctx.lineTo(x, groundY(x)); ctx.lineTo(WW, WH); ctx.fill();
+    ctx.fillStyle = C.gold2; ctx.beginPath(); ctx.moveTo(1480, WH);
+    for (let x = 1480; x <= WW; x += 10) ctx.lineTo(x, 770 + 22 * Math.sin(x / 70)); ctx.lineTo(WW, WH); ctx.fill();
+    person(1985, groundY(1985), .95, C.green, '#5b3520', C.ink);
+    person(2075, groundY(2075), .9, C.terra, '#8a5636');
+
+    // le fil : le trajet derrière le colis
+    const tEnd = Math.min(t, 6.95);
+    if (tEnd > .92) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const path = new Path2D(); const n = Math.ceil((tEnd - .9) * 40);
+      for (let i = 0; i <= n; i++) { const p = parcelAt(.9 + (tEnd - .9) * i / n); i ? path.lineTo(p.x, p.y + 20) : path.moveTo(p.x, p.y + 20); }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 15; ctx.stroke(path);
+      ctx.strokeStyle = C.deep; ctx.lineWidth = 7; ctx.stroke(path);
     }
-    var from = drvPos.slice(), h0 = drvHead, dh = ((head - h0 + 540) % 360) - 180, t0 = performance.now(), dur = 2500;
-    (function step(now) {
-      var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      drvPos = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; drvHead = h0 + dh * e;
-      drvMk.setLngLat(drvPos).setRotation(drvHead);
-      if (tagMk) tagMk.setLngLat(drvPos);
-      if (t < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-  function setRoute(line) {
-    if (!mapReady) return;
-    map.getSource('route').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: line || [] }, properties: {} });
-  }
-  function fit(points) {
-    if (!map || !points.length) return;
-    var b = new maplibregl.LngLatBounds(); points.forEach(function (p) { b.extend(p); });
-    var top = document.querySelector('.top').offsetHeight + 30, bottom = $('sheet').offsetHeight + 30;
-    if (points.length === 1) map.flyTo({ center: points[0], zoom: 15, pitch: 45, bearing: -10, duration: fitted ? 1200 : 2600, essential: true });
-    else map.fitBounds(b, { padding: { top: top, bottom: bottom, left: 60, right: 60 }, maxZoom: 16, pitch: 45, bearing: -10, duration: fitted ? 1200 : 2600, essential: true });
-    fitted = true;
+    // pile de colis au marché
+    const gy = groundY(STACK_X);
+    for (let i = 0; i < 4; i++) parcel(STACK_X + [0, -6, 5, -3][i], gy - PS * (i + .5), PS, [0, .05, -.04, .03][i]);
+    // moto
+    const mx = motoX(t);
+    moto(mx, motoY(mx), mx / 27 - t * .4, 1);
+    const p = parcelAt(t);
+    parcel(p.x, p.y, PS, p.r);
   }
 
-  function updateRoute() {
-    if (!data || !data.position || !data.live) { route = null; setRoute([]); return; }
-    var p = data.position, d = data.dest;
-    if (route && routeFrom && km(routeFrom, p) < 0.15) return;
-    routeFrom = { lat: p.lat, lng: p.lng };
-    fetch(OSRM + '/route/v1/driving/' + p.lng + ',' + p.lat + ';' + d.lng + ',' + d.lat + '?overview=full&geometries=geojson')
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j.code !== 'Ok') throw 0;
-        route = { line: [[p.lng, p.lat]].concat(j.routes[0].geometry.coordinates).concat([[d.lng, d.lat]]), km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 * 1.25 };
-        setRoute(route.line); render();
-      })
-      .catch(function () {
-        var k = km(p, d) * 1.35; route = { line: [[p.lng, p.lat], [d.lng, d.lat]], km: k, min: k / 22 * 60 };
-        setRoute(route.line); render();
-      });
+  function drawPhoneUI(a) {
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(255,255,255,.96)'; rr(60, 52, 820, 116, 58); ctx.fill();
+    ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(118, 110, 34, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c9d4e6'; rr(176, 84, 380, 22, 11); ctx.fill(); rr(176, 118, 240, 18, 9); ctx.fill();
+    ctx.fillStyle = C.green; rr(660, 88, 180, 44, 22); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.97)'; rr(60, 790, 980, 160, 44); ctx.fill();
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(140, 870, 46, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c9d4e6'; rr(210, 836, 420, 24, 12); ctx.fill(); rr(210, 876, 300, 20, 10); ctx.fill();
+    ctx.fillStyle = C.blue; rr(760, 838, 240, 64, 32); ctx.fill();
+    ctx.restore();
   }
 
-  function render() {
-    if (!data) return;
-    var d = data, sheet = $('sheet');
-    var full = d.driver && d.driver.name ? d.driver.name : 'Votre livreur';
-    var first = full.split(' ')[0] || full;
-    $('dname').textContent = full;
-    var col = d.driver && COLORS[d.driver.color], fem = !(d.driver && d.driver.vehicle === 'velo');
-    var noun = d.driver && d.driver.vehicle === 'voiture' ? 'Voiture' : d.driver && d.driver.vehicle === 'velo' ? 'Vélo' : 'Moto';
-    $('vehtxt').innerHTML = col ? '<i style="background:' + col[0] + '"></i>' + noun + ' ' + (fem ? col[2] : col[1]) : '';
-    $('plate').textContent = d.driver && d.driver.plate ? d.driver.plate : '';
-    $('plate').style.display = d.driver && d.driver.plate ? 'inline-block' : 'none';
-    $('vehrow').style.display = col || (d.driver && d.driver.plate) ? 'flex' : 'none';
-    $('veh').textContent = d.driver && d.driver.vehicle === 'voiture' ? '🚗' : d.driver && d.driver.vehicle === 'velo' ? '🚲' : '🛵';
-    $('call').href = d.driver && d.driver.phone ? 'tel:' + d.driver.phone.replace(/\s/g, '') : '#';
-    $('call').style.display = d.driver && d.driver.phone && d.can_share ? 'flex' : 'none';
-    $('share').style.display = d.can_share ? 'flex' : 'none';
-    $('share').textContent = d.dest && d.dest.exact ? '📍 Corriger ma position' : '📍 Envoyer ma position';
-    $('live').style.display = d.live && d.position ? 'flex' : 'none';
-    var steps = $('steps').children, level = d.status === 'delivered' ? 3 : d.live ? 2 : d.driver ? 1 : 0;
-    for (var i = 0; i < steps.length; i++) steps[i].className = i < level ? 'on' : '';
+  function camera(t) {
+    const kc = portrait ? W / 560 : H / 520;
+    const half = W / (2 * kc);
+    const cxRaw = (portrait ? camXp : camX)(Math.min(t, 7.9));
+    const close = { k: kc, cx: clamp(cxRaw, half, WW - half), cy: portrait ? WH - H / (2 * kc) : 470 };
+    const kf = Math.min(W * .97 / (WW + 120), H * .9 / (WH + 120));
+    const full = { k: kf, cx: WW / 2, cy: 500 - (portrait ? .05 : 0) * H / kf };
+    const ke = portrait ? W * .9 / (WW + 120) : Math.min(W * .46 / (WW + 120), H * .4 / (WH + 120));
+    const end = { k: ke, cx: WW / 2, cy: 500 - (portrait ? .16 : .06) * H / ke };
+    const mix = (a, b, u) => ({ k: Math.exp(lerp(Math.log(a.k), Math.log(b.k), u)), cx: lerp(a.cx, b.cx, u), cy: lerp(a.cy, b.cy, u) });
+    if (t <= 7.9) return close;
+    if (t <= 10.7) return mix(close, full, sm(seg(t, 7.9, 10.7)));
+    const full2 = { k: full.k * .965, cx: full.cx, cy: full.cy };
+    if (t <= 11.25) return mix(full, full2, seg(t, 10.7, 11.25));
+    return mix(full2, end, sm(seg(t, 11.25, 14.2)));
+  }
 
-    if (d.status === 'delivered') {
-      message('<div><div class="done">✓</div><h2 style="margin:0 0 6px">Colis livré</h2><p class="small">Merci ' + (d.customer || '') + ' ! Votre colis de ' + (d.shop || 'la boutique') + ' a été remis.</p><p class="small" style="margin-top:24px">Livré avec <b style="color:#0049AD">Noya</b></p></div>');
-      return;
+  function render(t) {
+    const cam = camera(t);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // fond hors du monde : le ciel, puis le bleu Noya
+    const bk = seg(t, 10.9, 12.8);
+    const sky = skyAt(cam.cx);
+    if (bk < 1) { ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H); }
+    if (bk > 0) {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#1366db'); g.addColorStop(.55, '#0049ad'); g.addColorStop(1, '#00296b');
+      ctx.globalAlpha = bk; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
     }
-    if (d.status === 'failed') {
-      message('<div><div style="font-size:48px">📦</div><h2>Livraison non effectuée</h2><p class="small">Le colis retourne chez ' + (d.shop || 'la boutique') + '. Contactez-la pour une nouvelle livraison.</p></div>');
-      return;
+    ctx.setTransform(dpr * cam.k, 0, 0, dpr * cam.k, dpr * (W / 2 - cam.cx * cam.k), dpr * (H / 2 - cam.cy * cam.k));
+    // le téléphone autour du monde
+    const ph = seg(t, 8.6, 10.6);
+    if (ph > 0) {
+      ctx.save(); ctx.globalAlpha = ph;
+      ctx.shadowColor = 'rgba(0,20,60,.35)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 40;
+      ctx.fillStyle = C.ink; rr(-60, -60, WW + 120, WH + 120, 150); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = ph; ctx.fillStyle = '#2a3552'; ctx.beginPath(); ctx.arc(-30, WH / 2, 11, 0, 7); ctx.fill(); ctx.restore();
     }
-    $('title').textContent = d.live ? first + ' arrive' : d.driver ? 'Colis bientôt en route' : 'Commande enregistrée';
-    var eta = '', kmTxt = '', hint = '';
-    if (d.live && d.position && route) {
-      var extra = (d.stops_before || 0) * 6; // remise chez chaque client avant vous
-      eta = fmtMin(route.min + extra); kmTxt = fmtKm(route.km);
-      $('sub').textContent = d.stops_before > 0 ? d.stops_before + ' livraison' + (d.stops_before > 1 ? 's' : '') + ' avant vous' : 'Vous êtes le prochain arrêt';
-      $('dline').textContent = 'En route avec votre colis de ' + d.shop;
-      hint = 'Préparez votre code de remise reçu par SMS' + (d.dest.exact ? '.' : ' et envoyez votre position pour que le livreur arrive directement chez vous.');
-    } else if (d.live) {
-      $('sub').textContent = 'Le livreur a récupéré votre colis.';
-      $('dline').textContent = 'Position bientôt disponible';
-    } else if (d.driver) {
-      $('sub').textContent = first + ' récupère votre colis chez ' + d.shop + '.';
-      $('dline').textContent = 'Le suivi en direct commence au départ de la tournée.';
-      hint = d.dest.exact ? '' : 'Envoyez dès maintenant votre position exacte : le livreur viendra directement chez vous.';
-    } else {
-      $('sub').textContent = 'Votre colis de ' + d.shop + ' attend un livreur.';
-      $('dline').textContent = d.zone + (d.landmark ? ' – ' + d.landmark : '');
+    ctx.save();
+    rr(0, 0, WW, WH, ph > 0 ? 100 * ph : 0); ctx.clip();
+    drawWorld(t);
+    // reflet de l'écran
+    const gl = seg(t, 9, 11);
+    if (gl > 0) {
+      const g = ctx.createLinearGradient(0, 0, WW, WH);
+      g.addColorStop(0, `rgba(255,255,255,${.16 * gl})`); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, WW, WH);
     }
-    $('eta').textContent = eta; $('km').textContent = kmTxt; $('hint').textContent = hint;
-    sheet.classList.add('on');
-
-    setDest(d.dest);
-    setDriver(d.live ? d.position : null);
-    if (mapReady) {
-      var pts = [[d.dest.lng, d.dest.lat]];
-      if (d.live && d.position) pts.push([d.position.lng, d.position.lat]);
-      if (!fitted || pts.length !== (render.lastN || 0)) fit(pts);
-      render.lastN = pts.length;
+    drawPhoneUI(seg(t, 11.4, 12.6));
+    ctx.restore();
+    // ciel au-dessus du monde (téléphone, en portrait) : fondu sans bord
+    if (portrait && t < 9) {
+      const fade = 130;
+      const g = ctx.createLinearGradient(0, 0, 0, fade);
+      g.addColorStop(0, sky); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(cam.cx - W / cam.k, 0, 2 * W / cam.k, fade);
     }
   }
 
-  function poll() {
-    rpc('track_order', { p_token: token })
-      .then(function (d) {
-        if (!d) { message('<div><div style="font-size:44px">🔍</div><h2>Suivi introuvable</h2><p class="small">Ce lien n’existe pas ou a expiré.</p></div>'); return; }
-        data = d; updateRoute(); render();
-        if (d.status !== 'delivered' && d.status !== 'failed') setTimeout(poll, document.hidden ? POLL_MS * 3 : POLL_MS);
-      })
-      .catch(function () { setTimeout(poll, POLL_MS * 2); });
-  }
-  poll();
-
-  $('share').addEventListener('click', function () {
-    if (!navigator.geolocation) { toast('Votre téléphone ne donne pas sa position.'); return; }
-    toast('Recherche de votre position…');
-    navigator.geolocation.getCurrentPosition(function (p) {
-      rpc('share_my_location', { p_token: token, p_lat: p.coords.latitude, p_lng: p.coords.longitude })
-        .then(function (ok) {
-          if (ok) { toast('Position envoyée au livreur ✓'); if (data) { data.dest = { lat: p.coords.latitude, lng: p.coords.longitude, exact: true }; routeFrom = null; updateRoute(); render(); } }
-          else toast('Position refusée : elle doit être à Abidjan.');
-        })
-        .catch(function () { toast('Envoi impossible, réessayez.'); });
-    }, function () { toast('Autorisez la localisation pour envoyer votre position.'); }, { enableHighAccuracy: true, timeout: 15000 });
+  /* ===================== Texte, rail, fil ===================== */
+  const SAYS = [
+    ['s0', -1, -.5, .3, .55], ['s1', 1.4, 1.65, 2.05, 2.25], ['s2', 2.85, 3.1, 3.55, 3.75], ['s3', 4.2, 4.32, 4.55, 4.68], ['s4', 5.15, 5.5, 9, 10],
+  ].map(([id, a, b, c, d]) => {
+    const el = document.getElementById(id);
+    return { el, a, b, c, d, lines: [...el.querySelectorAll('.ln > span')], fades: [...el.querySelectorAll('.fade')] };
   });
+  function updateText(s) {
+    for (const o of SAYS) {
+      const vis = s >= o.a && s <= o.d;
+      o.el.style.visibility = vis ? 'visible' : 'hidden';
+      if (!vis) continue;
+      const b = seg(s, o.c, o.d);
+      o.lines.forEach((ln, n) => {
+        const gap = (o.b - o.a) * .18 * n;
+        const a = eoc(seg(s, o.a + gap, o.b + gap));
+        ln.style.transform = `translateY(${((1 - a) - b * b) * 112}%)`;
+      });
+      o.fades.forEach((f) => { f.style.opacity = eoc(seg(s, o.a, o.b)) * (1 - b); });
+    }
+  }
+
+  const nav = document.getElementById('nav'), rail = document.getElementById('rail'), ball = document.getElementById('ball');
+  const sec = document.getElementById('noya'), yarn = document.getElementById('yarn'), thread = document.getElementById('thread');
+  let secTop = 0, secH = 0, threadLen = 0;
+
+  function layoutThread() {
+    const r = sec.getBoundingClientRect(); secTop = r.top + scrollY; secH = sec.offsetHeight;
+    const Wd = sec.clientWidth; yarn.setAttribute('width', Wd); yarn.setAttribute('height', secH);
+    yarn.setAttribute('viewBox', `0 0 ${Wd} ${secH}`);
+    thread.style.strokeWidth = Math.max(5, Wd * .0065);
+    const narrow = matchMedia('(max-width: 760px), (orientation: portrait)').matches;
+    const edge = narrow ? Wd - 9 : Wd - 26;
+    const pts = [[edge, 0]];
+    sec.querySelectorAll('.row .ph img').forEach((img) => {
+      const b = img.getBoundingClientRect(); const x = b.left + b.width / 2 - r.left, y = b.top + b.height / 2 - r.top;
+      if (narrow) { pts.push([edge, y - b.height * .45]); pts.push([x, y]); pts.push([edge, y + b.height * .45]); }
+      else pts.push([x, y]);
+    });
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x, y] = pts[i], m = (y - y0) * .55;
+      d += ` C${x0} ${y0 + m} ${x} ${y - m} ${x} ${y}`;
+    }
+    thread.setAttribute('d', d);
+    threadLen = thread.getTotalLength();
+    thread.style.strokeDasharray = threadLen;
+  }
+
+  function layout() {
+    portrait = innerWidth <= 760 || innerHeight >= innerWidth;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, portrait ? 2 : 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    layoutThread();
+    dirty = true;
+  }
+
+  let s = 0, goal = 0, last = performance.now(), dirty = true, lastT = -1;
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    const stageH = innerHeight;
+    goal = scrollY / stageH;
+    if (reduce) s = goal;
+    else { s += (goal - s) * (1 - Math.exp(-dt / .1)); if (Math.abs(goal - s) < .0003) s = goal; }
+    const sc = clamp(s, 0, 7.2);
+    let t = filmTime(sc);
+    if (reduce) t = sc < .9 ? 0 : sc < 2.5 ? 5 : sc < 4 ? 7.3 : sc < 5 ? 10.9 : 15;
+    if ((dirty || t !== lastT) && s < 7.1) { render(t); lastT = t; dirty = false; }
+    updateText(s);
+    const p = clamp(s / 6);
+    ball.style.transform = `translateY(${p * rail.clientHeight}px) rotate(${p * 900}deg)`;
+    rail.classList.toggle('off', s > 6.3);
+    nav.classList.toggle('solid', s > 6.5);
+    const k = reduce ? 1 : clamp((scrollY + innerHeight * .72 - secTop) / secH);
+    thread.style.strokeDashoffset = threadLen * (1 - k);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  document.fonts && document.fonts.ready.then(layout);
+  document.querySelectorAll('img').forEach((i) => i.addEventListener('load', layoutThread));
+  layout();
+  requestAnimationFrame(frame);
+
+  // liens internes : défilement doux (instantané au-delà de trois écrans)
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+    e.preventDefault();
+    const far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 3;
+    el.scrollIntoView({ behavior: far || reduce ? 'instant' : 'smooth', block: el.classList.contains('row') ? 'center' : 'start' });
+    history.replaceState(null, '', a.getAttribute('href'));
+  }));
 })();
 </script>
 </body>
