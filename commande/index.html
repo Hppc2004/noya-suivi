@@ -60,7 +60,7 @@
       </label>
       <label>Votre numéro de téléphone
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00" required />
-        <span class="hint">La boutique vous appelle pour confirmer. Vous recevrez votre code de livraison par SMS.</span>
+        <span class="hint">La boutique vous appelle pour confirmer. Vous recevrez votre code de livraison par WhatsApp ou SMS.</span>
       </label>
       <label>Ce que vous commandez
         <textarea id="item" maxlength="120" placeholder="Ex. 2 robes wax taille M, couleur bleue" required></textarea>
@@ -181,7 +181,7 @@
       p_lat: pos ? pos.lat : null, p_lng: pos ? pos.lng : null, p_note: $('note').value
     }).then(function (r) {
       $('form').classList.add('hide'); $('ok').classList.remove('hide');
-      $('okText').textContent = (r.shop_name || 'La boutique') + ' a bien reçu votre commande (n° ' + r.ref + '). Elle vous appelle pour confirmer le prix, puis vous recevrez par SMS le code à donner au livreur.';
+      $('okText').textContent = (r.shop_name || 'La boutique') + ' a bien reçu votre commande (n° ' + r.ref + '). Elle vous appelle pour confirmer le prix, puis vous recevrez par WhatsApp ou SMS le code à donner au livreur.';
       window.scrollTo(0, 0);
     }).catch(function (err) { showErr(err.message); }).then(function () { btn.disabled = false; btn.textContent = 'Envoyer ma commande'; });
   };

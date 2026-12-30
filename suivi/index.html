@@ -256,7 +256,7 @@
       eta = fmtMin(route.min + extra); kmTxt = fmtKm(route.km);
       $('sub').textContent = d.stops_before > 0 ? d.stops_before + ' livraison' + (d.stops_before > 1 ? 's' : '') + ' avant vous' : 'Vous êtes le prochain arrêt';
       $('dline').textContent = 'En route avec votre colis de ' + d.shop;
-      hint = 'Préparez votre code de remise reçu par SMS' + (d.dest.exact ? '.' : ' et envoyez votre position pour que le livreur arrive directement chez vous.');
+      hint = 'Préparez votre code de remise reçu par WhatsApp ou SMS' + (d.dest.exact ? '.' : ' et envoyez votre position pour que le livreur arrive directement chez vous.');
     } else if (d.live) {
       $('sub').textContent = 'Le livreur a récupéré votre colis.';
       $('dline').textContent = 'Position bientôt disponible';
