@@ -272,7 +272,7 @@ details[open] summary::after { transform: rotate(180deg); }
         <p>Rechargez votre portefeuille par Mobile Money et suivez vos gains, tournée après tournée.</p>
         <a class="more" href="#telecharger">Devenir livreur Noya</a>
       </div>
-      <div class="ph"><span class="chip gold" style="right:2%;top:20%;--d:.4s"><span>+ 4 050 F</span></span><span class="chip" style="left:0;bottom:22%;--d:.7s;--f:1.4s"><i style="--g:#ffb23f"></i><span>90 % pour vous</span></span><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
+      <div class="ph"><span class="chip gold" style="right:2%;top:20%;--d:.4s"><span>+ 6 480 F</span></span><span class="chip" style="left:0;bottom:22%;--d:.7s;--f:1.4s"><i style="--g:#ffb23f"></i><span>90 % pour vous</span></span><img src="assets/09-gains.webp" alt="Écran des gains du livreur dans l’application Noya" width="640" height="1385" loading="lazy"></div>
     </article>
 
     <div class="vcard light rvv">
@@ -281,13 +281,13 @@ details[open] summary::after { transform: rotate(180deg); }
     </div>
 
     <article class="row" id="prix">
-      <div class="ph"><span class="chip gold" style="right:4%;top:12%;--d:.9s"><span>−33 %</span></span><span class="chip" style="left:0;bottom:16%;--d:.6s;--f:.8s"><i class="live"></i><span>Livreur en route</span></span><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
+      <div class="ph"><span class="chip gold" style="right:4%;top:12%;--d:.9s"><span>−10 %</span></span><span class="chip" style="left:0;bottom:16%;--d:.6s;--f:.8s"><i class="live"></i><span>Livreur en route</span></span><img src="assets/04-tournee.webp" alt="Écran d’une tournée avec le prix pour chaque client" width="640" height="1385" loading="lazy"></div>
       <div class="tx">
         <h3 class="sl"><span class="ln"><span>Moins cher, pour chacun.</span></span></h3>
         <p>Exemple : 5 clients depuis Cocody (2 à Cocody, puis Plateau, Marcory et Yopougon).</p>
-        <div class="price"><s>6 700 F</s><b id="count">4 500 F</b></div>
-        <p>Livrés un par un, 6 700 F. En une tournée Noya, 4 500 F, soit 33 % de moins. Le livreur reçoit 4 050 F.</p>
-        <p class="note">Calculé avec le tarif de l’application, livraison le lendemain. Le prix exact s’affiche avant de publier.</p>
+        <div class="price"><s>8 000 F</s><b id="count">7 200 F</b></div>
+        <p>Au tarif standard, 8 000 F. En une tournée Noya, 7 200 F : 10 % de moins pour chaque client. Le livreur reçoit 6 480 F.</p>
+        <p class="note">Tarif standard : 1 500 F ou 2 000 F selon la commune du client, −10 % pour chacun dès 2 clients dans la tournée. Livraison immédiate : +20 %. Le prix exact s’affiche avant de publier.</p>
       </div>
     </article>
 
@@ -316,7 +316,7 @@ details[open] summary::after { transform: rotate(180deg); }
   </div>
   <section id="faq">
     <h2 class="sl"><span class="ln"><span>Questions.</span></span></h2>
-    <details><summary>Combien coûte une livraison ?</summary><p>Le prix dépend des quartiers et du nombre de clients. L’application l’affiche avant que vous publiiez la tournée : plus vos clients sont regroupés, moins chacun paie. Vous choisissez qui paie la livraison : vos clients, ou votre boutique.</p></details>
+    <details><summary>Combien coûte une livraison ?</summary><p>1 500 F à Abobo, Attécoubé, Cocody, Koumassi, Marcory, Plateau et Treichville ; 2 000 F à Adjamé, Bingerville, Port-Bouët et Yopougon. Dès 2 clients dans la même tournée, chacun paie 10 % de moins (1 350 F ou 1 800 F). Livraison immédiate : +20 %. Vous choisissez qui paie la livraison : vos clients, ou votre boutique.</p></details>
     <details><summary>Qui sont les livreurs ?</summary><p>Des livreurs à moto inscrits sur Noya, avec leur plaque, la couleur du véhicule et leur pièce d’identité. Le nom et la moto du livreur s’affichent pour la boutique et pour chaque client.</p></details>
     <details><summary>Comment le client reçoit-il son colis ?</summary><p>Il reçoit un lien pour suivre le livreur en direct. À la remise, il donne son code secret : sans ce code, le colis n’est pas remis. Le livreur encaisse l’article si besoin, et la boutique confirme dans l’application quand l’argent lui est reversé.</p></details>
     <details><summary>Dans quels quartiers ?</summary><p>Les 11 communes d’Abidjan : Abobo, Adjamé, Attécoubé, Bingerville, Cocody, Koumassi, Marcory, Plateau, Port-Bouët, Treichville et Yopougon.</p></details>
@@ -763,7 +763,7 @@ details[open] summary::after { transform: rotate(180deg); }
   function countDown() {
     const el = document.getElementById('count'); if (reduce) return;
     const t0 = performance.now() + 500;
-    const step = (n) => { const k = eoc(clamp((n - t0) / 1600)); el.textContent = (Math.round(lerp(6700, 4500, k) / 10) * 10).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' F'; if (k < 1) requestAnimationFrame(step); };
+    const step = (n) => { const k = eoc(clamp((n - t0) / 1600)); el.textContent = (Math.round(lerp(8000, 7200, k) / 10) * 10).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' F'; if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   function frame(now) {
